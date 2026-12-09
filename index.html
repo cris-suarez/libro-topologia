@@ -1,0 +1,1305 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Topología en la recta, el plano y los espacios métricos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap">
+<style>
+/* Layout: libro de texto impreso. Una sola familia serif, tinta negra sobre papel, filetes finos, tela en la cubierta. Sin tarjetas ni colores de interfaz */
+:root{
+  --bg:#d9d6cf; --page:#fbfaf7; --paper:#fbfaf7; --fg:#1b1b1a; --mute:#5d5a52; --line:#b9b5aa;
+  --ink:#27457c; --ink-soft:#e7e9ee; --grid:#e6e3dc; --on-ink:#fbfaf7;
+  --c-int:#2e6a50; --c-fr:#9b2c2c; --c-ext:#6b685f; --c-iso:#8f6410;
+  --c-ok:#2e6a50; --c-bad:#9b2c2c; --mark:#f1e6b8;
+  --edge:#cfcbc0; --edge2:#bdb8ab; --cover:#243251; --cover-fg:#e9e5d8; --cover-soft:#efece3;
+  --f-body:'EB Garamond','STIX Two Text',Georgia,'Times New Roman',serif;
+  --f-math:'STIX Two Text','Cambria Math','EB Garamond',Georgia,serif;
+  --f-display:var(--f-body); --f-mono:var(--f-body);
+  --imgf:none; --gut:max(16px,env(safe-area-inset-left,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#181817; --page:#262523; --paper:#262523; --fg:#e8e5dd; --mute:#a29e93; --line:#4d4b45;
+  --ink:#93b2e6; --ink-soft:#2e3341; --grid:#33322e; --on-ink:#1b1b1a;
+  --c-int:#7fbf9f; --c-fr:#e28b7e; --c-ext:#9d9a92; --c-iso:#d8aa5c;
+  --c-ok:#7fbf9f; --c-bad:#e28b7e; --mark:#4a4220;
+  --edge:#34332f; --edge2:#2b2a27; --cover:#2c3b60; --cover-fg:#e9e5d8; --cover-soft:#2e2d2a; --imgf:invert(.9) hue-rotate(180deg); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#181817; --page:#262523; --paper:#262523; --fg:#e8e5dd; --mute:#a29e93; --line:#4d4b45;
+  --ink:#93b2e6; --ink-soft:#2e3341; --grid:#33322e; --on-ink:#1b1b1a;
+  --c-int:#7fbf9f; --c-fr:#e28b7e; --c-ext:#9d9a92; --c-iso:#d8aa5c;
+  --c-ok:#7fbf9f; --c-bad:#e28b7e; --mark:#4a4220;
+  --edge:#34332f; --edge2:#2b2a27; --cover:#2c3b60; --cover-fg:#e9e5d8; --cover-soft:#2e2d2a; --imgf:invert(.9) hue-rotate(180deg); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);margin:0;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px var(--gut) 10px;padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100%}
+
+/* ---------- el libro ---------- */
+.book{--P:520px;--H:740px;--pad:40px;--padt:54px;--padb:50px;--C:440px;--Hin:636px;--fs:17px;--shift:0px;
+  position:relative;width:calc(var(--N,2)*var(--P));height:var(--H);perspective:2800px;flex:none;
+  transition:transform .9s cubic-bezier(.5,.05,.2,1)}
+.book.closed{transform:translateX(var(--shift))}
+.boards{position:absolute;inset:-6px -6px -8px;background:var(--cover);border-radius:3px 6px 6px 3px;z-index:0;
+  box-shadow:0 20px 40px -16px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.25);transition:opacity .5s}
+.papers{position:absolute;inset:0;display:flex;z-index:1;transition:opacity .4s}
+.pp{position:relative;width:var(--P);height:100%;background:var(--page)}
+.pp.l{box-shadow:-1px 0 0 var(--edge),-2px 1px 0 var(--edge2),-3px 2px 0 var(--edge)}
+.pp.r{box-shadow:1px 0 0 var(--edge),2px 1px 0 var(--edge2),3px 2px 0 var(--edge)}
+.pp::after{content:"";position:absolute;top:0;bottom:0;width:10%;pointer-events:none}
+.pp.l::after{right:0;background:linear-gradient(to right,transparent,rgba(0,0,0,.11))}
+.pp.r::after{left:0;background:linear-gradient(to left,transparent,rgba(0,0,0,.13))}
+.book[data-n="1"] .pp.l{display:none}
+.book[data-n="1"] .pp.r::after{background:linear-gradient(to left,transparent,rgba(0,0,0,.08));width:4%}
+.book.closed .papers,.book.closed .caps,.book.closed .deco,.book.closed .edge{opacity:0;pointer-events:none}
+.book.closed .boards{opacity:0}
+
+.caps{position:absolute;z-index:2;left:var(--pad);top:var(--padt);width:calc(var(--N,2)*var(--P) - 2*var(--pad));height:var(--Hin);transition:opacity .4s}
+.cap,.clip,.flow{height:100%}
+.cap[hidden]{display:none}
+.clip{overflow:hidden;width:100%}
+.flow{width:100%;column-width:var(--C);column-count:var(--N,2);column-gap:calc(2*var(--pad));column-fill:auto;
+  font-size:var(--fs);line-height:1.46;will-change:transform;font-variant-numeric:lining-nums}
+.deco{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .4s}
+.hd,.fo{position:absolute;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--P) - 2*var(--pad) - 60px)}
+.hd{top:calc(var(--pad)*.66);font-size:.86rem;font-style:italic;letter-spacing:.01em}
+.fo{bottom:calc(var(--pad)*.55);font-size:.92rem;color:var(--fg)}
+.hd.l,.fo.l{left:var(--pad);right:auto}
+.hd.r,.fo.r{right:var(--pad);left:auto}
+
+.edge{position:absolute;z-index:4;top:0;bottom:0;width:calc(var(--pad)*.9);border:0;background:none;padding:0;cursor:pointer;color:var(--mute);font-size:1.6rem;opacity:0;transition:opacity .2s}
+.edge.pv{left:0}.edge.nx{right:0}
+.edge:hover,.edge:focus-visible{opacity:1}
+
+/* ---------- cubierta ---------- */
+.cover{position:absolute;z-index:5;top:0;right:0;width:var(--P);height:100%;padding:0;border:0;background:none;cursor:pointer;
+  transform-origin:left center;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.5,.05,.2,1),opacity .35s}
+.cover.open{transform:rotateY(-180deg)}
+.cover.gone{opacity:0;pointer-events:none}
+.cover .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px 5px 5px 2px}
+.cover .front{color:var(--cover-fg);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14% 10% 9%;
+  background-color:var(--cover);
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px);
+  box-shadow:inset 8px 0 10px -5px rgba(0,0,0,.55),inset -1px 0 0 rgba(255,255,255,.08)}
+.cover .ck{font-size:.95rem;font-style:italic;opacity:.8}
+.cover h2{font-family:var(--f-body);font-weight:500;font-size:clamp(1.9rem,calc(var(--P)*.098),3rem);line-height:1.05;letter-spacing:.01em;margin:0;color:var(--cover-fg);text-wrap:balance;font-variant:small-caps}
+.cover .rule{width:34%;border-top:1px solid color-mix(in srgb,var(--cover-fg) 70%,transparent);border-bottom:1px solid color-mix(in srgb,var(--cover-fg) 70%,transparent);height:5px;margin:.9em auto .8em}
+.cover .cs{font-style:italic;font-size:calc(var(--P)*.04);opacity:.9;margin:0}
+.cover .mid{margin:auto 0}
+.cover .cb{font-size:.9rem;opacity:.8;letter-spacing:.04em}
+.cover .back{transform:rotateY(180deg);background:var(--cover-soft)}
+
+/* ---------- hoja que se voltea ---------- */
+.leaf{position:absolute;top:0;z-index:6;transform-style:preserve-3d;pointer-events:none}
+.pgsnap{position:absolute;top:0;left:0;width:var(--P);height:100%;background:var(--page);overflow:hidden}
+.pgsnap.face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pgsnap.back{transform:rotateY(180deg)}
+.pgwin{position:absolute;left:var(--pad);top:var(--padt);width:var(--C);height:var(--Hin);overflow:hidden}
+.pgwin .flow{position:absolute;left:0;top:0}
+.pgsnap::after{content:"";position:absolute;top:0;bottom:0;width:10%}
+.pgsnap.sl::after{right:0;background:linear-gradient(to right,transparent,rgba(0,0,0,.11))}
+.pgsnap.sr::after{left:0;background:linear-gradient(to left,transparent,rgba(0,0,0,.13))}
+.shade{position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.45),rgba(0,0,0,.04));opacity:0;z-index:3}
+.leaf.run .shade{animation:shade .85s ease-in-out}
+@keyframes shade{50%{opacity:.45}}
+.ov{z-index:5}
+
+/* ---------- controles bajo el libro ---------- */
+.ctrl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;font-size:.95rem;color:var(--mute)}
+.ctrl .where{min-width:12em;text-align:center;font-style:italic}
+.ctrl .btn{background:none;border:0;padding:2px 2px;color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;font-size:.95rem}
+.ctrl .btn:hover:not(:disabled){color:var(--ink)}
+.ctrl .btn:disabled{opacity:.35;text-decoration:none}
+.pbar{display:none}
+
+/* ---------- botones y campos dentro de las figuras ---------- */
+.btn{background:none;border:1px solid var(--fg);border-radius:0;padding:1px 9px;cursor:pointer;font-size:.88em;line-height:1.35}
+.btn:hover:not(:disabled){background:var(--ink-soft)}
+.btn[aria-pressed="true"],.btn.on{background:var(--fg);color:var(--page)}
+
+/* ---------- texto de las páginas ---------- */
+.flow a{color:var(--ink)}
+.flow p{margin:0;text-indent:1.3em;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.flow :is(h1,h2,h3,.tw,.call,.fig,ul,ol,.chead,.w,.title-page)+p{text-indent:0}
+.flow .call p,.flow .out p,.flow td p{text-indent:0;text-align:left;margin:0 0 .4em}
+.flow ul,.flow ol{padding-left:1.25em;margin:.35em 0 .6em}
+.flow li{margin:.12em 0;break-inside:avoid;text-align:left}
+.chead{margin:0 0 1.2em;break-after:avoid;border-top:2px solid var(--fg);padding-top:.5em;position:relative}
+.chead::before{content:"";position:absolute;left:0;right:0;top:3px;border-top:.5px solid var(--fg)}
+.kick{font-size:.9rem;font-variant:small-caps;letter-spacing:.12em;color:var(--mute)}
+.chead .kick{display:block;margin-top:.5em}
+.num{display:block;font-weight:400;font-size:3rem;line-height:1.05;color:var(--fg);margin:0 0 .15em}
+.flow h1{font-weight:600;font-size:1.65rem;line-height:1.12;letter-spacing:0;margin:0;text-wrap:balance;hyphens:manual}
+.flow h2{font-weight:600;font-size:1.32rem;line-height:1.15;margin:1.1em 0 .35em;break-after:avoid;text-wrap:balance}
+.flow h3{font-weight:600;font-style:italic;font-size:1.1rem;margin:1em 0 .25em;break-after:avoid}
+.m{font-family:var(--f-math);white-space:nowrap;font-size:.97em}
+.flow b{font-weight:600}
+
+/* definiciones, ejemplos y observaciones al modo de un libro de texto */
+.call{margin:.8em 0;break-inside:avoid;font-size:.98em;line-height:1.42}
+.call>.lab{display:block;font-weight:700;font-style:normal;font-size:1em;margin-bottom:1px}
+.call>.lab::after{content:"."}
+.call p:last-child,.call ul:last-child{margin-bottom:0}
+.call.ej{padding-left:1em;border-left:.5px solid var(--fg)}
+.call.err>.lab{color:var(--c-fr)}
+.call.idea{border-top:.5px solid var(--line);border-bottom:.5px solid var(--line);padding:.4em 0}
+.call.idea>.lab{font-style:italic}
+
+/* tablas con filetes, sin cuadros */
+.tw{overflow-x:auto;margin:.8em 0;border-top:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:.92em;line-height:1.3}
+th,td{text-align:left;padding:3px 7px 3px 0;vertical-align:top;border:0}
+th{font-weight:600;font-variant:small-caps;letter-spacing:.04em;border-bottom:.5px solid var(--fg);padding-top:4px}
+td{border-bottom:.5px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr{break-inside:avoid}
+
+/* figuras */
+.fig{margin:.8em 0;border:.5px solid var(--fg);background:var(--page);break-inside:avoid;font-size:.95em;line-height:1.35}
+.w[data-w^="quiz"] .fig{break-inside:auto}
+.figh{display:flex;gap:8px;justify-content:space-between;align-items:baseline;padding:3px 9px;border-bottom:.5px solid var(--fg);font-size:.92em;font-variant:small-caps;letter-spacing:.05em}
+.figh em{font-style:italic;color:var(--mute);font-variant:normal;letter-spacing:0;white-space:nowrap}
+.figb{padding:8px 9px}
+.fig svg{display:block;width:100%;height:auto;touch-action:none;background:var(--page);cursor:crosshair}
+.fig canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;background:var(--page)}
+.ctl{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;padding:6px 9px;border-top:.5px solid var(--line)}
+.ctl label{display:flex;gap:6px;align-items:center;font-style:italic}
+.ctl input[type=range]{accent-color:var(--fg);width:min(140px,100%)}
+.ctl select{max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips .btn,.ctl .btn{padding:0 7px;font-size:.88em}
+.kick.s{font-size:.9rem}
+.inp{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:end}
+.inp label{display:flex;flex-direction:column;gap:1px;font-style:italic;font-size:.9em;color:var(--mute)}
+.inp input[type=number],.inp input[type=text],.inp select{width:4.4em;padding:1px 4px;border:0;border-bottom:1px solid var(--fg);border-radius:0;background:transparent;font-size:1em;color:var(--fg)}
+.inp input[type=text]{width:7em}
+.inp select{width:auto;max-width:100%;border:1px solid var(--fg)}
+.ctl select{border:1px solid var(--fg);border-radius:0;background:var(--page);padding:1px 4px}
+.out{padding:7px 9px;border-top:.5px solid var(--line);font-size:.98em;line-height:1.35}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:2px 12px;margin-top:5px}
+.rows div{border-top:.5px solid var(--line);padding:2px 0;font-size:.95em;line-height:1.25;min-width:0}
+.rows b{display:block;font-weight:400;font-style:italic;color:var(--mute);font-size:.9em}
+.yes{color:var(--c-ok);font-weight:600}.no{color:var(--c-bad);font-weight:600}
+.tag{font-weight:700;font-variant:small-caps;letter-spacing:.03em}
+.tag.int{color:var(--c-int)}.tag.fr{color:var(--c-fr)}.tag.ext{color:var(--c-ext)}.tag.iso{color:var(--c-iso)}
+.q{padding:7px 9px;border-top:.5px solid var(--line);break-inside:avoid}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 4px;text-indent:0;text-align:left;line-height:1.3}
+.q .why{display:block;margin-top:4px;font-size:.95em;color:var(--mute);font-style:italic}
+.q .chips .btn.right{background:var(--c-ok);border-color:var(--c-ok);color:var(--page)}
+.q .chips .btn.wrong{background:var(--c-bad);border-color:var(--c-bad);color:var(--page)}
+
+.ex{padding-left:1.4em}
+.ex li{margin:.5em 0}
+.ex details{margin-top:.15em}
+.ex summary{cursor:pointer;font-style:italic;color:var(--ink);width:max-content;font-size:.95em}
+.ex details p{margin:.2em 0 0;padding:0 0 0 .9em;border-left:.5px solid var(--fg);text-indent:0}
+.ex .done{margin-left:8px;font-size:.88em;color:var(--mute)}
+.ex .done input{accent-color:var(--fg)}
+.prog{font-style:italic;color:var(--mute);text-indent:0!important}
+.filter{width:100%;padding:2px 5px;border:0;border-bottom:1px solid var(--fg);background:transparent;margin:.2em 0 .6em;font-size:1em}
+mark{background:var(--mark);color:inherit}
+
+/* portada e índice */
+.title-page{height:100%;break-after:column;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-bottom:6%}
+.title-page .tt{font-weight:500;font-size:2.5rem;line-height:1.04;margin:0;text-wrap:balance;font-variant:small-caps;letter-spacing:.01em}
+.title-page .rule{width:30%;border-top:1px solid var(--fg);border-bottom:.5px solid var(--fg);height:4px;margin:.9em 0 .8em}
+.title-page .ts{font-style:italic;font-size:1.25rem;margin:0 0 3em}
+.title-page .by{font-size:1rem;color:var(--mute);margin:0}
+.toch{font-weight:500;font-variant:small-caps;font-size:1.7rem;letter-spacing:.03em;margin:0 0 .5em;text-align:center}
+.cgrp{font-style:italic;color:var(--mute);margin:.9em 0 .1em;font-size:.95em}
+.contents a{display:flex;align-items:baseline;gap:6px;padding:1px 0;color:var(--fg);text-decoration:none;line-height:1.3}
+.contents a:hover .ct{text-decoration:underline}
+.contents .ck{font-variant:small-caps;letter-spacing:.04em;color:var(--mute);min-width:4.4em;white-space:nowrap;font-size:.95em}
+.contents .ct{flex:0 1 auto}
+.contents .dots{flex:1;border-bottom:1px dotted var(--mute);min-width:12px;transform:translateY(-4px)}
+
+.ctrls{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 24px}
+.stage.short{gap:4px;padding-top:8px;padding-bottom:4px}
+.stage.short .ctrl{font-size:.85rem}
+.stage.short .ctrl .btn{font-size:.85rem}
+@media (pointer:coarse){
+  .btn{padding:6px 12px;min-height:34px}
+  .ctrl .btn{padding:8px 6px;min-height:40px}
+  .chips{gap:6px}
+  .ex summary{padding:6px 0}
+  .inp input[type=number],.inp input[type=text]{min-height:32px}
+}
+@media (max-width:420px){.cover h2{font-size:1.9rem}}
+
+/* videos: escenario grande, casi del alto de la página; el video vertical queda centrado */
+.vwrap{position:relative;width:100%;height:var(--vh,480px);background:#0d0d0d;border-bottom:.5px solid var(--fg)}
+.vwrap video{display:block;width:100%;height:100%;background:#0d0d0d;object-fit:contain}
+.vwrap:fullscreen{height:100%;border:0}
+.vwrap:-webkit-full-screen{height:100%}
+.vplay{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--page);color:var(--fg);border:1px solid var(--fg);border-radius:0;padding:6px 16px;font-size:1.05em;cursor:pointer;white-space:nowrap}
+.vplay[hidden]{display:none}
+.vplay:hover{background:var(--ink-soft)}
+.vbar{padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;line-height:1.25}
+.vlist .btn{padding:0 7px}
+.vbar2{border-top:.5px solid var(--line)}
+.vbar2 .btn[hidden]{display:none}
+.contents .cv{font-size:.82em;font-style:italic;color:var(--mute);white-space:nowrap}
+.vprog{text-align:center;font-style:italic;color:var(--mute);margin-top:.8em;text-indent:0!important;font-size:.95em}
+
+/* libro completo */
+.part{height:100%;break-after:column;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.5em;padding-bottom:6%}
+.part .kick{font-size:1.1rem}
+.partt{font-size:1.9rem;line-height:1.1;font-variant:small-caps;letter-spacing:.01em;max-width:14em;text-wrap:balance}
+.partt b{font-weight:500}
+.flow .eq{text-align:center;text-indent:0;margin:.5em 0;font-style:italic}
+.flow h1 .m,.flow h2 .m,.flow h3 .m{font-size:.95em}
+.call.def{border:.5px solid var(--fg);padding:8px 11px}
+.call.teo{border-top:1px solid var(--fg);border-bottom:1px solid var(--fg);padding:6px 0}
+.call.teo p,.call.teo li{font-style:italic}
+.call.teo .lab{font-style:normal}
+.call ol,.call ul{padding-left:1.2em;margin:.3em 0}
+figure.fg{margin:.9em 0;break-inside:avoid;cursor:zoom-in}
+figure.fg img{display:block;width:100%;height:auto;background:#fff;filter:var(--imgf,none);border:.5px solid var(--line)}
+figure.fg[data-n="18"] img{filter:none}
+figure.fg figcaption{font-size:.88em;line-height:1.3;margin-top:.3em;color:var(--mute);text-align:left}
+figure.fg figcaption b{color:var(--fg)}
+figure.fg figcaption::after{content:" (Toca la figura para ampliarla.)";font-style:italic}
+figure.fg:fullscreen{background:var(--page);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:2vh 2vw;cursor:zoom-out;margin:0}
+figure.fg:fullscreen img{max-height:84vh;width:auto;max-width:100%}
+.flow details.ans{margin-top:.15em;font-size:.95em}
+.flow details.ans summary{cursor:pointer;font-style:italic;color:var(--ink);width:max-content}
+.flow details.ans p{margin:.2em 0 .1em;padding:0 0 0 .9em;border-left:.5px solid var(--fg);text-indent:0;text-align:left}
+.flow .done{margin-left:0;font-size:.88em;color:var(--mute);display:inline-block}
+.flow .done input{accent-color:var(--fg)}
+.flow .prog{font-style:italic;color:var(--mute);text-indent:0}
+tr[hidden]{display:none}
+.contents a.sub{padding-left:1.4em;font-size:.88em;line-height:1.22}
+.contents a.chap{font-weight:600;margin-top:.3em}
+.title-page p{text-indent:0;text-align:center}
+.title-page .uni{font-variant:small-caps;letter-spacing:.06em;font-size:1.05rem;margin:0}
+.title-page .esc{color:var(--mute);font-size:.92rem;margin:.1em 0 2.4em}
+.title-page .tt{font-size:3.1rem}
+.title-page .ts{font-size:1.2rem;margin:0 0 1.6em}
+.title-page .sub2{max-width:25em;margin:0 0 .8em;font-size:1rem;color:var(--fg)}
+.title-page .by{margin:.15em 0}
+.glossary-filter{margin-top:.4em}
+</style>
+
+<div class="stage" id="stage">
+<div class="book closed" id="book" data-n="2">
+  <div class="boards"></div>
+  <div class="papers"><div class="pp l"></div><div class="pp r"></div></div>
+  <div class="caps" id="capsHost">
+
+<section class="cap" id="portada" data-title="Portada" data-kick="Inicio" data-nodeco="1" hidden>
+  <div class="title-page">
+    <p class="uni">Universidad Nacional del Centro del Perú</p>
+    <p class="esc">Escuela Académica Profesional de Ciencias Matemáticas e Informática</p>
+    <h1 class="tt">Topología</h1>
+    <div class="rule"></div>
+    <p class="ts">en la recta, el plano y los espacios métricos</p>
+    <p class="sub2">Teoría, problemas resueltos y ejercicios para estudiantes preuniversitarios y de los primeros ciclos universitarios</p>
+    <p class="by">Incluye el Trabajo N.º 03 y los temas 24 a 31 del curso</p>
+    <p class="by">Huancayo – Perú · 2026</p>
+  </div>
+  <div class="contents-page">
+    <h2 class="toch">Índice general</h2>
+    <nav class="contents" id="contents" aria-label="Índice general"></nav>
+    <p class="vprog" id="vprog"></p>
+  </div>
+</section>
+
+<section class="cap" id="prologo" data-title="Prólogo" data-kick="Prólogo" data-grp="Preliminares" hidden>
+<header class="chead"><span class="kick">Preliminares</span><h1>Prólogo</h1></header>
+<p>Este libro reúne en un solo volumen dos trabajos del curso: el <b>Trabajo N.º 03, «Topología en la recta y el plano»</b>, y una guía de los <b>temas 24 a 31</b> del sílabo, que extiende esas ideas al espacio, a las superficies, a los espacios topológicos y a los espacios métricos.</p>
+<p>La topología estudia las propiedades de una figura que no cambian cuando la estiramos, encogemos o doblamos, siempre que no la rompamos. Por eso se la llama la «geometría de la hoja de goma» (University of Waterloo, s. f.). Para un topólogo, una taza de café y una dona son la misma figura, porque mediante deformaciones continuas se puede transformar una en la otra (Cisneros Molina, s. f.-a). Todo el libro descansa en una sola idea: <b>la cercanía</b>. Para saber si un punto está dentro, fuera o en el borde de un conjunto, basta mirar qué hay muy cerca de él.</p>
+<p><b>Organización.</b> La <b>Parte I</b> (capítulos 1 a 3) desarrolla la topología de la recta real y del plano con rigor universitario: axioma del supremo, intervalos encajados, clasificación de puntos, conjuntos abiertos, cerrados y compactos; resuelve los siete ejercicios del Trabajo N.º 03 y propone 26 ejercicios con respuestas. La <b>Parte II</b> (capítulos 4 a 7) sigue el orden de los temas 24 a 31 con un lenguaje pensado también para estudiantes de secundaria y preuniversitarios: cada tema tiene una idea intuitiva, la definición en palabras sencillas, ejemplos con números y un error frecuente.</p>
+<div class="call idea"><b class="lab">Notación y convenciones</b><p>El intervalo abierto <span class="m">⟨</span>a; b<span class="m">⟩</span> se escribe (a, b); [a, b] es cerrado y [a, b), (a, b] son semiabiertos.</p><p>E<span class="m">ᶜ</span> es el complemento de E. <span class="m">ℤ⁺</span> = {1, 2, 3, …}. Int E: interior; Ext E: exterior; Fr E: frontera; E<span class="m">′</span>: puntos de acumulación; Ē: clausura.</p><p>V(a, r) = (a <span class="m">−</span> r, a + r) es la vecindad de a en <span class="m">ℝ</span>; B(P, r) = {Q : d(P, Q) &lt; r} es la bola (disco) abierta de centro P y radio r.</p><p>En las gráficas: punto relleno = pertenece; punto hueco = no pertenece; borde continuo = incluido; borde discontinuo = excluido.</p></div>
+<div class="call idea"><b class="lab">Conocimientos previos</b><p>Plano cartesiano; distancia entre dos puntos d = <span class="m">√</span>[(x<span class="m">₂</span> <span class="m">−</span> x<span class="m">₁</span>)<span class="m">²</span> + (y<span class="m">₂</span> <span class="m">−</span> y<span class="m">₁</span>)<span class="m">²</span>]; ecuación de la circunferencia (x <span class="m">−</span> h)<span class="m">²</span> + (y <span class="m">−</span> k)<span class="m">²</span> = r<span class="m">²</span>; valor absoluto; operaciones con conjuntos (<span class="m">∪</span>, <span class="m">∩</span>, complemento).</p></div>
+<div class="call idea"><b class="lab">Sobre esta edición interactiva</b><p>Este libro se puede leer como uno impreso, pero trae ayudas que el papel no tiene. Las figuras con el rótulo «Prueba tú» se mueven: arrastra un punto, cambia un radio o arma tu propia topología. Los 31 videos de la serie «Topología en una pizarra» están dentro del texto, justo donde se explica cada idea; se marcan como vistos y recuerdan por dónde ibas. Los ejercicios propuestos tienen un botón «Ver respuesta» y una casilla «Resuelto». Toca una figura para verla a pantalla completa. Y el índice del comienzo lleva a cualquier sección.</p></div>
+</section>
+
+<section class="cap" id="cap-1" data-title="Fundamentos: la recta real y el plano" data-kick="Capítulo 1" data-grp="Parte I" hidden>
+<div class="part"><span class="kick">Parte I</span><div class="partt"><b> Topología en la recta y el plano</b></div></div>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">1</span><h1>Fundamentos: la recta real y el plano</h1></header>
+<h2 id="s1-1">1.1 La recta real: valor absoluto y distancia</h2>
+<p>El conjunto <span class="m">ℝ</span> de los números reales es un <b>cuerpo ordenado completo</b>: tiene operaciones de suma y producto con sus propiedades usuales, un orden compatible con ellas y, además, satisface el axioma del supremo (sección <a href="#cap-1" data-go data-sec="s1-2">1.2</a>). Para hablar de cercanía se usa el valor absoluto.</p>
+<div class="call def"><b class="lab">Definición 1.1 (Valor absoluto y distancia)</b><p>Para x <span class="m">∈</span> <span class="m">ℝ</span>, |x| = x si x <span class="m">≥</span> 0 y |x| = <span class="m">−</span>x si x &lt; 0. La distancia entre x e y es d(x, y) = |x <span class="m">−</span> y|.</p></div>
+<p>La distancia cumple: (i) d(x, y) <span class="m">≥</span> 0 y d(x, y) = 0 <span class="m">⟺</span> x = y; (ii) d(x, y) = d(y, x); (iii) d(x, z) <span class="m">≤</span> d(x, y) + d(y, z) (<b>desigualdad triangular</b>). Por ello (<span class="m">ℝ</span>, d) es un espacio métrico. Las siguientes equivalencias se usan constantemente al resolver inecuaciones (con a &gt; 0):</p>
+<ul><li>|u| &lt; a <span class="m">⟺</span> <span class="m">−</span>a &lt; u &lt; a;   |u| <span class="m">≤</span> a <span class="m">⟺</span> <span class="m">−</span>a <span class="m">≤</span> u <span class="m">≤</span> a.</li><li>|u| &gt; a <span class="m">⟺</span> u &gt; a ó u &lt; <span class="m">−</span>a (también es válido si a <span class="m">≤</span> 0).</li><li>|u| <span class="m">≥</span> |v| <span class="m">⟺</span> u<span class="m">²</span> <span class="m">≥</span> v<span class="m">²</span>  (útil para eliminar valores absolutos elevando al cuadrado).</li><li>||u| <span class="m">−</span> |v|| <span class="m">≤</span> |u ± v| <span class="m">≤</span> |u| + |v|.</li></ul>
+<p>Geométricamente, |x <span class="m">−</span> a| &lt; r significa que x está a menos de r unidades de a; es decir, x pertenece al intervalo (a <span class="m">−</span> r, a + r), que es la <b>vecindad</b> de centro a y radio r (Figura 1).</p>
+<figure class="fg" data-n="1"><img src="fig/fig01.png" alt="Figura 1" width="1280" height="374"><figcaption><b>Figura 1.</b><i> La inecuación |x <span class="m">−</span> a| &lt; r describe la vecindad V(a, r) = (a <span class="m">−</span> r, a + r).</i></figcaption></figure>
+<div class="w" data-w="video" data-ids="1,2"></div>
+<h2 id="s1-2">1.2 Conjuntos acotados, supremo e ínfimo</h2>
+<div class="call def"><b class="lab">Definición 1.2 (Cotas, supremo e ínfimo)</b><p>Sea A <span class="m">⊂</span> <span class="m">ℝ</span>, A <span class="m">≠</span> <span class="m">∅</span>. Un número M es <b>cota superior</b> de A si a <span class="m">≤</span> M para todo a <span class="m">∈</span> A; m es <b>cota inferior</b> si m <span class="m">≤</span> a para todo a <span class="m">∈</span> A. A es <b>acotado</b> si tiene cotas superior e inferior, lo que equivale a: existe K &gt; 0 tal que |a| <span class="m">≤</span> K para todo a <span class="m">∈</span> A.</p><p>El <b>supremo</b> de A, sup A, es la menor de las cotas superiores; el <b>ínfimo</b>, ínf A, es la mayor de las cotas inferiores. Si sup A <span class="m">∈</span> A se llama <b>máximo</b> (máx A); si ínf A <span class="m">∈</span> A se llama <b>mínimo</b> (mín A).</p></div>
+<div class="call teo"><b class="lab">Axioma del supremo (completitud de <span class="m">ℝ</span>)</b><p>Todo subconjunto no vacío de <span class="m">ℝ</span> acotado superiormente tiene supremo en <span class="m">ℝ</span>.</p></div>
+<p>Este axioma es lo que diferencia a <span class="m">ℝ</span> de <span class="m">ℚ</span>: el conjunto {q <span class="m">∈</span> <span class="m">ℚ</span> : q<span class="m">²</span> &lt; 2} está acotado en <span class="m">ℚ</span> pero no tiene supremo racional, pues su supremo real es <span class="m">√</span>2 <span class="m">∉</span> <span class="m">ℚ</span>. De él se deduce (Ejercicio 2a) que todo conjunto no vacío acotado inferiormente tiene ínfimo.</p>
+<div class="call teo"><b class="lab">Teorema 1.1 (Caracterización del supremo)</b><p>Sea A <span class="m">≠</span> <span class="m">∅</span> acotado superiormente y s <span class="m">∈</span> <span class="m">ℝ</span>. Entonces s = sup A si y solo si: (i) a <span class="m">≤</span> s para todo a <span class="m">∈</span> A, y (ii) para todo <span class="m">ε</span> &gt; 0 existe a<span class="m">ₑ</span> <span class="m">∈</span> A tal que s <span class="m">−</span> <span class="m">ε</span> &lt; a<span class="m">ₑ</span>.</p><p>Análogamente, t = ínf A <span class="m">⟺</span> t <span class="m">≤</span> a para todo a <span class="m">∈</span> A y, para todo <span class="m">ε</span> &gt; 0, existe a<span class="m">ₑ</span> <span class="m">∈</span> A con a<span class="m">ₑ</span> &lt; t + <span class="m">ε</span>.</p></div>
+<p>La condición (ii) dice que s <span class="m">−</span> <span class="m">ε</span> ya no es cota superior por pequeño que sea <span class="m">ε</span>: siempre hay elementos de A «pegados» a s (Figura 2). Es la herramienta habitual para <b>demostrar</b> que un número es el supremo.</p>
+<figure class="fg" data-n="2"><img src="fig/fig02.png" alt="Figura 2" width="1459" height="405"><figcaption><b>Figura 2.</b><i> Caracterización <span class="m">ε</span> del supremo: en cada franja (s <span class="m">−</span> <span class="m">ε</span>, s] hay elementos de A.</i></figcaption></figure>
+<div class="call ej"><b class="lab">Ejemplo 1.1</b><p>A = {1 <span class="m">−</span> 1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>} = {0, 1/2, 2/3, 3/4, …}. Se tiene mín A = 0 (n = 1). Además 1 es cota superior y, dado <span class="m">ε</span> &gt; 0, basta tomar n &gt; 1/<span class="m">ε</span> para que 1 <span class="m">−</span> 1/n &gt; 1 <span class="m">−</span> <span class="m">ε</span>; luego sup A = 1. Como 1 <span class="m">∉</span> A, A no tiene máximo.</p></div>
+<div class="w" data-w="video" data-ids="3,4,5"></div>
+<h2 id="s1-3">1.3 Propiedad arquimediana y densidad</h2>
+<div class="call teo"><b class="lab">Teorema 1.2 (Propiedad arquimediana)</b><p><span class="m">ℤ⁺</span> no está acotado superiormente. Equivalentemente: para todo <span class="m">ε</span> &gt; 0 existe n <span class="m">∈</span> <span class="m">ℤ⁺</span> tal que 1/n &lt; <span class="m">ε</span>; y para todos x, y &gt; 0 existe n con nx &gt; y.</p></div>
+<p><b>Demostración.</b> Si <span class="m">ℤ⁺</span> estuviera acotado, por el axioma tendría supremo s. Entonces s <span class="m">−</span> 1 no sería cota superior y existiría n con n &gt; s <span class="m">−</span> 1, es decir, n + 1 &gt; s con n + 1 <span class="m">∈</span> <span class="m">ℤ⁺</span>, lo que contradice que s es cota superior. <span class="m">∎</span></p>
+<p>Consecuencias importantes: ínf{1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>} = 0; entre dos reales distintos siempre hay un racional y un irracional (<b>densidad</b> de <span class="m">ℚ</span> y de <span class="m">ℝ</span> <span class="m">∖</span> <span class="m">ℚ</span> en <span class="m">ℝ</span>). La densidad explica, por ejemplo, que el conjunto <span class="m">ℚ</span> tenga interior vacío y frontera igual a <span class="m">ℝ</span>.</p>
+<div class="w" data-w="video" data-ids="6"></div>
+<h2 id="s1-4">1.4 Intervalos y teorema de los intervalos encajados</h2>
+<p>Un <b>intervalo</b> es un subconjunto I <span class="m">⊂</span> <span class="m">ℝ</span> tal que si x, y <span class="m">∈</span> I y x &lt; z &lt; y, entonces z <span class="m">∈</span> I. La tabla resume los tipos de intervalos y sus propiedades topológicas.</p>
+<div class="tw"><table><tr><th><b>Intervalo</b></th><th><b>Conjunto</b></th><th><b>Acotado</b></th><th><b>Abierto</b></th><th><b>Cerrado</b></th></tr><tr><td>(a, b)</td><td>a &lt; x &lt; b</td><td>Sí</td><td>Sí</td><td>No</td></tr><tr><td>[a, b]</td><td>a <span class="m">≤</span> x <span class="m">≤</span> b</td><td>Sí</td><td>No</td><td>Sí</td></tr><tr><td>[a, b), (a, b]</td><td>semiabiertos</td><td>Sí</td><td>No</td><td>No</td></tr><tr><td>(a, +<span class="m">∞</span>), (<span class="m">−∞</span>, b)</td><td>rayos abiertos</td><td>No</td><td>Sí</td><td>No</td></tr><tr><td>[a, +<span class="m">∞</span>), (<span class="m">−∞</span>, b]</td><td>rayos cerrados</td><td>No</td><td>No</td><td>Sí</td></tr><tr><td>(<span class="m">−∞</span>, +<span class="m">∞</span>) = <span class="m">ℝ</span></td><td>toda la recta</td><td>No</td><td>Sí</td><td>Sí</td></tr></table></div>
+<div class="call def"><b class="lab">Definición 1.3 (Sucesión de intervalos encajados)</b><p>Una sucesión de intervalos I<span class="m">ₙ</span> = [a<span class="m">ₙ</span>, b<span class="m">ₙ</span>], n <span class="m">∈</span> <span class="m">ℤ⁺</span>, está <b>encajada</b> si cada I<span class="m">ₙ</span> es cerrado y acotado y I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> para todo n; es decir, a<span class="m">ₙ</span> <span class="m">≤</span> a<span class="m">ₙ₊₁</span> <span class="m">≤</span> b<span class="m">ₙ₊₁</span> <span class="m">≤</span> b<span class="m">ₙ</span>.</p></div>
+<div class="call teo"><b class="lab">Teorema 1.3 (Intervalos encajados de Cantor)</b><p>Si (I<span class="m">ₙ</span>) es una sucesión de intervalos cerrados, acotados y encajados, entonces <span class="m">⋂</span> I<span class="m">ₙ</span> <span class="m">≠</span> <span class="m">∅</span>. Si además b<span class="m">ₙ</span> <span class="m">−</span> a<span class="m">ₙ</span> <span class="m">→</span> 0, la intersección consta de un único punto.</p></div>
+<p>La demostración se desarrolla en el Ejercicio 2b. Las hipótesis no pueden omitirse:</p>
+<ul><li><b>Si los intervalos no son cerrados:</b> I<span class="m">ₙ</span> = (0, 1/n) es encajada pero <span class="m">⋂</span> I<span class="m">ₙ</span> = <span class="m">∅</span> (ningún x &gt; 0 cumple x &lt; 1/n para todo n).</li><li><b>Si no son acotados:</b> I<span class="m">ₙ</span> = [n, +<span class="m">∞</span>) es encajada y cerrada, pero <span class="m">⋂</span> I<span class="m">ₙ</span> = <span class="m">∅</span> por la propiedad arquimediana.</li><li><b>En <span class="m">ℚ</span> el teorema falla:</b> los intervalos racionales que encierran a <span class="m">√</span>2 con aproximaciones decimales se encajan, pero su intersección en <span class="m">ℚ</span> es vacía.</li></ul>
+<div class="w" data-w="video" data-ids="7,8"></div>
+<h2 id="s1-5">1.5 El plano <span class="m">ℝ²</span>: distancias y vecindades</h2>
+<p>En <span class="m">ℝ²</span> = {(x, y) : x, y <span class="m">∈</span> <span class="m">ℝ</span>}, la distancia usual entre P = (x<span class="m">₁</span>, y<span class="m">₁</span>) y Q = (x<span class="m">₂</span>, y<span class="m">₂</span>) es la <b>euclídea</b>:</p>
+<p class="eq"><i>d<span class="m">₂</span>(P, Q) = <span class="m">√</span>[(x<span class="m">₂</span> <span class="m">−</span> x<span class="m">₁</span>)<span class="m">²</span> + (y<span class="m">₂</span> <span class="m">−</span> y<span class="m">₁</span>)<span class="m">²</span>]</i></p>
+<p>Otras distancias útiles son d<span class="m">₁</span>(P, Q) = |x<span class="m">₂</span> <span class="m">−</span> x<span class="m">₁</span>| + |y<span class="m">₂</span> <span class="m">−</span> y<span class="m">₁</span>| (distancia «del taxista») y d<span class="m">∞</span>(P, Q) = máx{|x<span class="m">₂</span> <span class="m">−</span> x<span class="m">₁</span>|, |y<span class="m">₂</span> <span class="m">−</span> y<span class="m">₁</span>|}. La <b>bola abierta</b> de centro P y radio r es B(P, r) = {Q : d(P, Q) &lt; r}; con d<span class="m">₂</span> es un disco, con d<span class="m">₁</span> un rombo y con d<span class="m">∞</span> un cuadrado (Figura 3).</p>
+<figure class="fg" data-n="3"><img src="fig/fig03.png" alt="Figura 3" width="1396" height="780"><figcaption><b>Figura 3.</b><i> Vecindades en <span class="m">ℝ</span> y en <span class="m">ℝ²</span>. Para un mismo radio: rombo <span class="m">⊂</span> disco <span class="m">⊂</span> cuadrado.</i></figcaption></figure>
+<p>Como d<span class="m">∞</span> <span class="m">≤</span> d<span class="m">₂</span> <span class="m">≤</span> d<span class="m">₁</span> <span class="m">≤</span> 2d<span class="m">∞</span>, toda bola de una métrica contiene una bola de la otra con el mismo centro. Por eso las tres distancias producen <b>los mismos</b> conjuntos abiertos y cerrados: para estudiar la topología del plano se puede usar la bola que resulte más cómoda (por ejemplo, el cuadrado |x <span class="m">−</span> x<span class="m">₀</span>| &lt; r, |y <span class="m">−</span> y<span class="m">₀</span>| &lt; r).</p>
+<h2 id="s1-6">1.6 Clasificación de puntos respecto de un conjunto</h2>
+<div class="call def"><b class="lab">Definición 1.4 (Tipos de puntos)</b><p>Sea E <span class="m">⊂</span> <span class="m">ℝⁿ</span> (n = 1 o 2) y P <span class="m">∈</span> <span class="m">ℝⁿ</span>. Se dice que P es:</p><ul><li><b>interior</b> de E si existe r &gt; 0 con B(P, r) <span class="m">⊂</span> E;</li><li><b>exterior</b> de E si existe r &gt; 0 con B(P, r) <span class="m">⊂</span> E<span class="m">ᶜ</span> (es decir, P es interior de E<span class="m">ᶜ</span>);</li><li><b>frontera</b> de E si toda B(P, r) contiene puntos de E y puntos de E<span class="m">ᶜ</span>;</li><li><b>de acumulación</b> de E si toda B(P, r) contiene algún punto de E distinto de P;</li><li><b>aislado</b> de E si P <span class="m">∈</span> E y existe r &gt; 0 con B(P, r) <span class="m">∩</span> E = {P};</li><li><b>adherente</b> de E si toda B(P, r) corta a E. El conjunto de puntos adherentes es la <b>clausura</b> Ē.</li></ul></div>
+<figure class="fg" data-n="4"><img src="fig/fig04.png" alt="Figura 4" width="1718" height="709"><figcaption><b>Figura 4.</b><i> Puntos interior (P), frontera (Q, T), exterior (R) y aislado (S).</i></figcaption></figure>
+<p>De la definición se obtienen las siguientes relaciones, que sirven para verificar cualquier cálculo:</p>
+<ul><li><span class="m">ℝⁿ</span> = Int E <span class="m">∪</span> Fr E <span class="m">∪</span> Ext E, y los tres conjuntos son disjuntos dos a dos.</li><li>Int E <span class="m">⊂</span> E <span class="m">⊂</span> Ē;  Ē = E <span class="m">∪</span> E<span class="m">′</span> = E <span class="m">∪</span> Fr E = Int E <span class="m">∪</span> Fr E;  Fr E = Fr E<span class="m">ᶜ</span>.</li><li>Todo punto de E es interior o frontera; un punto frontera puede pertenecer o no a E.</li><li>Un punto de acumulación no tiene por qué pertenecer a E (T en la Figura 4), y un punto de E puede no ser de acumulación (el punto aislado S).</li><li><b>Criterio con sucesiones:</b> P <span class="m">∈</span> E<span class="m">′</span> si y solo si existe una sucesión (P<span class="m">ₖ</span>) de puntos de E, con P<span class="m">ₖ</span> <span class="m">≠</span> P, tal que P<span class="m">ₖ</span> <span class="m">→</span> P.</li></ul>
+<h2 id="s1-7">1.7 Conjuntos abiertos y cerrados</h2>
+<div class="call def"><b class="lab">Definición 1.5</b><p>E es <b>abierto</b> si todos sus puntos son interiores (E = Int E). E es <b>cerrado</b> si contiene a todos sus puntos de acumulación (E<span class="m">′</span> <span class="m">⊂</span> E), lo que equivale a Fr E <span class="m">⊂</span> E o a Ē = E.</p></div>
+<div class="call teo"><b class="lab">Teorema 1.4 (Propiedades fundamentales)</b><p>(a) E es abierto <span class="m">⟺</span> E<span class="m">ᶜ</span> es cerrado.</p><p>(b) <span class="m">∅</span> y <span class="m">ℝⁿ</span> son abiertos y cerrados a la vez.</p><p>(c) La unión de cualquier familia de abiertos es abierta; la intersección de una familia <b>finita</b> de abiertos es abierta.</p><p>(d) La intersección de cualquier familia de cerrados es cerrada; la unión de una familia <b>finita</b> de cerrados es cerrada.</p><p>(e) Toda bola abierta es un conjunto abierto; todo conjunto finito es cerrado.</p></div>
+<p>La finitud en (c) y (d) es esencial: <span class="m">⋂</span> (<span class="m">−</span>1/n, 1/n) = {0} no es abierto, y <span class="m">⋃</span> [1/n, 1] = (0, 1] no es cerrado. Un conjunto puede no ser abierto ni cerrado, como [0, 1) o <span class="m">ℚ</span>.</p>
+<div class="call teo"><b class="lab">Criterio práctico (conjuntos definidos por desigualdades)</b><p>Si f, g : <span class="m">ℝ²</span> <span class="m">→</span> <span class="m">ℝ</span> son continuas, entonces {f &lt; g} es abierto, {f <span class="m">≤</span> g} y {f = g} son cerrados. Además, si el conjunto es {f &lt; g}, suele cumplirse Fr E <span class="m">⊂</span> {f = g}.</p><p>Por eso, en el plano el procedimiento es: (1) dibujar las curvas f = g; (2) decidir qué regiones cumplen la desigualdad; (3) decidir qué partes del borde pertenecen al conjunto.</p></div>
+<p>Este criterio es el que se aplica en el Ejercicio 7: las desigualdades estrictas producen conjuntos abiertos, y la combinación de desigualdades estrictas y no estrictas (como en el conjunto N) produce conjuntos que no son abiertos ni cerrados.</p>
+<div class="w" data-w="video" data-ids="14,15"></div>
+<h2 id="s1-8">1.8 Compacidad y teorema de Bolzano–Weierstrass</h2>
+<div class="call teo"><b class="lab">Teorema 1.5 (Heine–Borel)</b><p>Un subconjunto K de <span class="m">ℝ</span> o de <span class="m">ℝ²</span> es <b>compacto</b> si y solo si es cerrado y acotado. Ejemplos: [a, b], un disco cerrado, un conjunto finito. No son compactos: (0, 1] (no es cerrado) ni [0, +<span class="m">∞</span>) (no es acotado).</p></div>
+<div class="call teo"><b class="lab">Teorema 1.6 (Bolzano–Weierstrass)</b><p>Todo subconjunto infinito y acotado de <span class="m">ℝ</span> (o de <span class="m">ℝ²</span>) tiene al menos un punto de acumulación. Equivalentemente, toda sucesión acotada tiene una subsucesión convergente.</p></div>
+<p><b>Idea de la demostración.</b> Si A es infinito y está contenido en I<span class="m">₁</span> = [a, b], se divide I<span class="m">₁</span> en dos mitades; al menos una contiene infinitos puntos de A: esa es I<span class="m">₂</span>. Repitiendo el proceso se obtiene una sucesión encajada con longitudes (b <span class="m">−</span> a)/2<span class="m">ⁿ⁻¹</span> <span class="m">→</span> 0. Por el Teorema 1.3 existe un único c <span class="m">∈</span> <span class="m">⋂</span> I<span class="m">ₙ</span>, y toda vecindad de c contiene algún I<span class="m">ₙ</span> y, por tanto, infinitos puntos de A: c <span class="m">∈</span> A<span class="m">′</span> (Figura 5). En <span class="m">ℝ²</span> se aplica la misma idea dividiendo cuadrados en cuatro. <span class="m">∎</span></p>
+<figure class="fg" data-n="5"><img src="fig/fig05.png" alt="Figura 5" width="1652" height="529"><figcaption><b>Figura 5.</b><i> Método de bisección: cada intervalo elegido contiene infinitos términos.</i></figcaption></figure>
+<div class="w" data-w="video" data-ids="16"></div>
+<h2 id="s1-9">1.9 Conjuntos conexos</h2>
+<p>Un conjunto E es <b>conexo</b> si no puede escribirse como unión de dos conjuntos no vacíos, separados entre sí (ninguno corta a la clausura del otro). En <span class="m">ℝ</span>, los conjuntos conexos son exactamente los intervalos; así, (<span class="m">−∞</span>, <span class="m">−</span>1] <span class="m">∪</span> [7/3, +<span class="m">∞</span>) no es conexo. En el plano, un conjunto es conexo si, por ejemplo, dos puntos cualesquiera de él pueden unirse por una curva contenida en el conjunto. En el Ejercicio 7c se verá que el conjunto Y está formado por dos regiones separadas, por lo que no es conexo; en cambio, el conjunto T del Ejercicio 6b es conexo porque sus cuatro pétalos se unen en el origen.</p>
+<div class="w" data-w="video" data-ids="17"></div>
+<div class="call idea"><b class="lab">Resumen del capítulo</b><p>Acotado <span class="m">→</span> existe sup e ínf (axioma). Abierto <span class="m">→</span> todos sus puntos son interiores. Cerrado <span class="m">→</span> contiene su frontera. Compacto (en <span class="m">ℝⁿ</span>) <span class="m">→</span> cerrado y acotado. Infinito y acotado <span class="m">→</span> tiene puntos de acumulación.</p></div>
+</section>
+
+<section class="cap" id="cap-2" data-title="Problemas resueltos: Trabajo N.º 03" data-kick="Capítulo 2" data-grp="Parte I" hidden>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">2</span><h1>Problemas resueltos: Trabajo N.º 03</h1></header>
+<p>En cada ejercicio se indica primero la teoría que se aplica y después la resolución paso a paso. Al final de cada inciso se resume el resultado y una gráfica permite comprobarlo visualmente.</p>
+<h2 id="ex1">Ejercicio 1. ¿Son acotados los siguientes conjuntos?</h2>
+<p><b>Teoría aplicada.</b> Definición 1.2. Para decidir si A es acotado basta encontrar K &gt; 0 con |x| <span class="m">≤</span> K; para hallar supremo e ínfimo se identifican las mejores cotas y se comprueba si pertenecen al conjunto.</p>
+<h3>a) X = {(<span class="m">−</span>1/2)<span class="m">ⁿ</span> : n <span class="m">∈</span> <span class="m">ℤ⁺</span>}</h3>
+<ol><li><b>Primeros términos.</b> n = 1: <span class="m">−</span>1/2; n = 2: 1/4; n = 3: <span class="m">−</span>1/8; n = 4: 1/16; n = 5: <span class="m">−</span>1/32; …</li><li><b>Acotación.</b> |(<span class="m">−</span>1/2)<span class="m">ⁿ</span>| = 1/2<span class="m">ⁿ</span> <span class="m">≤</span> 1/2 para todo n <span class="m">≥</span> 1. Así <span class="m">−</span>1/2 <span class="m">≤</span> x <span class="m">≤</span> 1/2 y X es acotado.</li><li><b>Separar por paridad.</b> Con n impar los términos son negativos y crecen hacia 0: <span class="m">−</span>1/2 &lt; <span class="m">−</span>1/8 &lt; <span class="m">−</span>1/32 &lt; … Con n par son positivos y decrecen hacia 0: 1/4 &gt; 1/16 &gt; 1/64 &gt; …</li><li><b>Extremos.</b> El menor término es el de n = 1 y el mayor, el de n = 2.</li><li><b>Conclusión.</b> mín X = ínf X = <span class="m">−</span>1/2 y máx X = sup X = 1/4. Además, 0 es el único punto de acumulación de X (pues |(<span class="m">−</span>1/2)<span class="m">ⁿ</span>| <span class="m">→</span> 0) y 0 <span class="m">∉</span> X; por tanto X no es cerrado.</li></ol>
+<h3>b) X = {x <span class="m">∈</span> <span class="m">ℝ</span> : |x <span class="m">−</span> 4| &lt; 4}</h3>
+<ol><li><b>Propiedad.</b> |u| &lt; a <span class="m">⟺</span> <span class="m">−</span>a &lt; u &lt; a (a &gt; 0).</li><li><b>Aplicación.</b> <span class="m">−</span>4 &lt; x <span class="m">−</span> 4 &lt; 4; sumando 4: 0 &lt; x &lt; 8. Luego X = (0, 8).</li><li><b>Cotas.</b> Las cotas inferiores son los c <span class="m">≤</span> 0 y las superiores, los c <span class="m">≥</span> 8; así ínf X = 0 y sup X = 8.</li><li><b>Conclusión.</b> X es acotado. Como 0 <span class="m">∉</span> X y 8 <span class="m">∉</span> X, no tiene mínimo ni máximo. Geométricamente, X es la vecindad V(4, 4).</li></ol>
+<figure class="fg" data-n="6"><img src="fig/fig06.png" alt="Figura 6" width="1574" height="614"><figcaption><b>Figura 6.</b><i> Ejercicio 1: los puntos de X se acumulan en 0; (0, 8) es abierto en ambos extremos.</i></figcaption></figure>
+<div class="tw"><table><tr><th><b>Conjunto</b></th><th><b>¿Acotado?</b></th><th><b>ínf</b></th><th><b>sup</b></th><th><b>mín</b></th><th><b>máx</b></th></tr><tr><td>X = {(<span class="m">−</span>1/2)<span class="m">ⁿ</span>}</td><td>Sí</td><td><span class="m">−</span>1/2</td><td>1/4</td><td><span class="m">−</span>1/2</td><td>1/4</td></tr><tr><td>X = (0, 8)</td><td>Sí</td><td>0</td><td>8</td><td>no existe</td><td>no existe</td></tr></table></div>
+<h2 id="ex2">Ejercicio 2. Demostraciones</h2>
+<p><b>Herramienta.</b> Las dos demostraciones se basan únicamente en el axioma del supremo.</p>
+<h3>a) Todo A <span class="m">⊂</span> <span class="m">ℝ</span> no vacío y acotado inferiormente tiene ínfimo</h3>
+<div class="call idea"><b class="lab">Observación sobre el enunciado</b><p>El enunciado original afirma que A «tiene un mínimo», lo cual es falso: A = (0, 1) es no vacío y acotado inferiormente, pero no tiene mínimo. El resultado correcto es que <b>A tiene ínfimo</b>; y A tiene mínimo si y solo si ínf A <span class="m">∈</span> A.</p></div>
+<p><b>Hipótesis:</b> A <span class="m">≠</span> <span class="m">∅</span> y existe k <span class="m">∈</span> <span class="m">ℝ</span> con k <span class="m">≤</span> a para todo a <span class="m">∈</span> A.  <b>Tesis:</b> existe ínf A.</p>
+<ol><li><b>Idea.</b> Reflejar A mediante x <span class="m">↦</span> <span class="m">−</span>x para transformar cotas inferiores en cotas superiores. Sea B = <span class="m">−</span>A = {<span class="m">−</span>a : a <span class="m">∈</span> A}.</li><li><b>B es no vacío,</b> porque A <span class="m">≠</span> <span class="m">∅</span>.</li><li><b>B está acotado superiormente.</b> Si a <span class="m">∈</span> A, de a <span class="m">≥</span> k se sigue <span class="m">−</span>a <span class="m">≤</span> <span class="m">−</span>k; luego <span class="m">−</span>k es cota superior de B.</li><li><b>Aplicar el axioma.</b> Existe s = sup B.</li><li><b><span class="m">−</span>s es cota inferior de A.</b> Si a <span class="m">∈</span> A, entonces <span class="m">−</span>a <span class="m">∈</span> B, de modo que <span class="m">−</span>a <span class="m">≤</span> s, es decir, a <span class="m">≥</span> <span class="m">−</span>s.</li><li><b><span class="m">−</span>s es la mayor cota inferior.</b> Sea m cota inferior de A. Para todo a <span class="m">∈</span> A, m <span class="m">≤</span> a <span class="m">⟹</span> <span class="m">−</span>a <span class="m">≤</span> <span class="m">−</span>m, así que <span class="m">−</span>m es cota superior de B y, por ser s la menor, s <span class="m">≤</span> <span class="m">−</span>m; es decir, m <span class="m">≤</span> <span class="m">−</span>s.</li><li><b>Conclusión.</b> Por 5 y 6, ínf A = <span class="m">−</span>s = <span class="m">−</span>sup(<span class="m">−</span>A). Si además <span class="m">−</span>s <span class="m">∈</span> A, ese número es el mínimo de A. <span class="m">∎</span></li></ol>
+<h3>b) Teorema de los intervalos encajados</h3>
+<p><b>Hipótesis:</b> I<span class="m">ₙ</span> = [a<span class="m">ₙ</span>, b<span class="m">ₙ</span>] con I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> para todo n <span class="m">∈</span> <span class="m">ℤ⁺</span>.  <b>Tesis:</b> existe c <span class="m">∈</span> <span class="m">ℝ</span> tal que a<span class="m">ₘ</span> <span class="m">≤</span> c <span class="m">≤</span> b<span class="m">ₘ</span> para todo m <span class="m">∈</span> <span class="m">ℤ⁺</span>.</p>
+<ol><li><b>Traducir el encaje.</b> I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> significa a<span class="m">ₙ</span> <span class="m">≤</span> a<span class="m">ₙ₊₁</span> <span class="m">≤</span> b<span class="m">ₙ₊₁</span> <span class="m">≤</span> b<span class="m">ₙ</span>: (a<span class="m">ₙ</span>) es creciente y (b<span class="m">ₙ</span>) decreciente.</li><li><b>Todo a<span class="m">ₘ</span> es menor o igual que todo b<span class="m">ₙ</span>.</b> Si m <span class="m">≤</span> n: a<span class="m">ₘ</span> <span class="m">≤</span> a<span class="m">ₙ</span> <span class="m">≤</span> b<span class="m">ₙ</span>. Si m &gt; n: a<span class="m">ₘ</span> <span class="m">≤</span> b<span class="m">ₘ</span> <span class="m">≤</span> b<span class="m">ₙ</span>.</li><li><b>Construir el candidato.</b> A = {a<span class="m">ₙ</span> : n <span class="m">∈</span> <span class="m">ℤ⁺</span>} es no vacío y, por el paso 2, cada b<span class="m">ₙ</span> es cota superior de A. Por el axioma existe c = sup A.</li><li><b>c <span class="m">≥</span> a<span class="m">ₘ</span> para todo m,</b> porque c es cota superior de A.</li><li><b>c <span class="m">≤</span> b<span class="m">ₘ</span> para todo m,</b> porque cada b<span class="m">ₘ</span> es cota superior de A y c es la menor de ellas.</li><li><b>Conclusión.</b> a<span class="m">ₘ</span> <span class="m">≤</span> c <span class="m">≤</span> b<span class="m">ₘ</span> para todo m, es decir, c <span class="m">∈</span> <span class="m">⋂</span> I<span class="m">ₙ</span>. <span class="m">∎</span></li><li><b>Unicidad.</b> Si b<span class="m">ₙ</span> <span class="m">−</span> a<span class="m">ₙ</span> <span class="m">→</span> 0 y c, c<span class="m">′</span> <span class="m">∈</span> <span class="m">⋂</span> I<span class="m">ₙ</span>, entonces |c <span class="m">−</span> c<span class="m">′</span>| <span class="m">≤</span> b<span class="m">ₙ</span> <span class="m">−</span> a<span class="m">ₙ</span> para todo n; por la propiedad arquimediana, |c <span class="m">−</span> c<span class="m">′</span>| = 0.</li></ol>
+<figure class="fg" data-n="7"><img src="fig/fig07.png" alt="Figura 7" width="1574" height="854"><figcaption><b>Figura 7.</b><i> Arriba: la reflexión lleva ínf A a sup(<span class="m">−</span>A). Abajo: c queda atrapado entre todos los a<span class="m">ₙ</span> y b<span class="m">ₙ</span>.</i></figcaption></figure>
+<h2 id="ex3">Ejercicio 3. ¿Son sucesiones de intervalos encajados?</h2>
+<p><b>Teoría aplicada.</b> Definición 1.3: hay que comprobar que cada I<span class="m">ₙ</span> es cerrado y acotado y que a<span class="m">ₙ</span> <span class="m">≤</span> a<span class="m">ₙ₊₁</span> y b<span class="m">ₙ₊₁</span> <span class="m">≤</span> b<span class="m">ₙ</span>.</p>
+<h3>a) M: I<span class="m">ₙ</span> = [<span class="m">−</span>1/n, 1/n]</h3>
+<ol><li><b>Extremos.</b> a<span class="m">ₙ</span> = <span class="m">−</span>1/n y b<span class="m">ₙ</span> = 1/n. Cada I<span class="m">ₙ</span> es cerrado y acotado.</li><li><b>Comparación.</b> Como n &lt; n + 1, se tiene 1/(n + 1) &lt; 1/n, de donde <span class="m">−</span>1/n &lt; <span class="m">−</span>1/(n + 1) y 1/(n + 1) &lt; 1/n.</li><li><b>Conclusión.</b> I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> para todo n: <b>sí es una sucesión de intervalos encajados</b>.</li><li><b>Comprobación con el Teorema 1.3.</b> La longitud 2/n <span class="m">→</span> 0, por lo que la intersección es un único punto: <span class="m">⋂</span> I<span class="m">ₙ</span> = {0}. En efecto, si x <span class="m">≠</span> 0, por la propiedad arquimediana existe n con 1/n &lt; |x|, y entonces x <span class="m">∉</span> I<span class="m">ₙ</span>.</li></ol>
+<h3>b) N: I<span class="m">ₙ</span> = [<span class="m">−</span>2n, 2n]</h3>
+<ol><li><b>Extremos.</b> a<span class="m">ₙ</span> = <span class="m">−</span>2n y b<span class="m">ₙ</span> = 2n. Cada I<span class="m">ₙ</span> es cerrado y acotado.</li><li><b>Comparación.</b> <span class="m">−</span>2(n + 1) &lt; <span class="m">−</span>2n y 2n &lt; 2(n + 1); así I<span class="m">ₙ</span> <span class="m">⊂</span> I<span class="m">ₙ₊₁</span>: los intervalos <b>crecen</b>.</li><li><b>Conclusión.</b> No se cumple I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> (por ejemplo, I<span class="m">₂</span> = [<span class="m">−</span>4, 4] <span class="m">⊄</span> I<span class="m">₁</span> = [<span class="m">−</span>2, 2]): <b>no es una sucesión encajada</b>.</li><li><b>Datos adicionales.</b> Las longitudes 4n <span class="m">→</span> <span class="m">∞</span>, <span class="m">⋃</span> I<span class="m">ₙ</span> = <span class="m">ℝ</span> y <span class="m">⋂</span> I<span class="m">ₙ</span> = I<span class="m">₁</span> = [<span class="m">−</span>2, 2]. El Teorema 1.3 no se aplica.</li></ol>
+<figure class="fg" data-n="8"><img src="fig/fig08.png" alt="Figura 8" width="1674" height="614"><figcaption><b>Figura 8.</b><i> Los intervalos de M se encajan hacia {0}; los de N crecen hasta cubrir <span class="m">ℝ</span>.</i></figcaption></figure>
+<div class="tw"><table><tr><th><b>Familia</b></th><th><b>Cerrados y acotados</b></th><th><b>¿Encajada?</b></th><th><b>Longitud</b></th><th><b><span class="m">⋂</span> I<span class="m">ₙ</span></b></th><th><b><span class="m">⋃</span> I<span class="m">ₙ</span></b></th></tr><tr><td>M</td><td>Sí</td><td>Sí</td><td>2/n <span class="m">→</span> 0</td><td>{0}</td><td>[<span class="m">−</span>1, 1]</td></tr><tr><td>N</td><td>Sí</td><td>No (crecen)</td><td>4n <span class="m">→</span> <span class="m">∞</span></td><td>[<span class="m">−</span>2, 2]</td><td><span class="m">ℝ</span></td></tr></table></div>
+<h2 id="ex4">Ejercicio 4. Análisis topológico de M = <span class="m">⋃</span> [<span class="m">−</span>1/n, 1/n]</h2>
+<p><b>Teoría aplicada.</b> Definiciones 1.4 y 1.5. Primero conviene expresar M como un solo conjunto.</p>
+<ol><li><b>Reducir M.</b> Como I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span>, la unión es el mayor de los intervalos: M = <span class="m">⋃</span> I<span class="m">ₙ</span> = I<span class="m">₁</span> = [<span class="m">−</span>1, 1].</li><li><b>Acotación.</b> |x| <span class="m">≤</span> 1 para todo x <span class="m">∈</span> M: M es acotado.</li><li><b>Extremos.</b> 1 <span class="m">∈</span> M y es cota superior: máx M = sup M = 1. Del mismo modo, mín M = ínf M = <span class="m">−</span>1.</li><li><b>Interior.</b> Si |x| &lt; 1, con r = 1 <span class="m">−</span> |x| se cumple V(x, r) <span class="m">⊂</span> M: Int M = (<span class="m">−</span>1, 1).</li><li><b>Exterior.</b> Si |x| &gt; 1, con r = |x| <span class="m">−</span> 1 se cumple V(x, r) <span class="m">∩</span> M = <span class="m">∅</span>: Ext M = (<span class="m">−∞</span>, <span class="m">−</span>1) <span class="m">∪</span> (1, +<span class="m">∞</span>).</li><li><b>Frontera.</b> En x = ±1, toda vecindad contiene puntos de M y de M<span class="m">ᶜ</span>: Fr M = {<span class="m">−</span>1, 1}. Comprobación: Int M <span class="m">∪</span> Fr M <span class="m">∪</span> Ext M = <span class="m">ℝ</span>.</li><li><b>Puntos de acumulación.</b> Todo x <span class="m">∈</span> [<span class="m">−</span>1, 1] es límite de puntos de M distintos de él (por ejemplo, x ± 1/k): M<span class="m">′</span> = [<span class="m">−</span>1, 1]. M no tiene puntos aislados.</li><li><b>Clasificación.</b> Fr M <span class="m">⊂</span> M, así que M es <b>cerrado</b>; como Int M <span class="m">≠</span> M, <b>no es abierto</b>. Al ser cerrado y acotado, M es <b>compacto</b>, y por ser un intervalo, es <b>conexo</b>.</li></ol>
+<figure class="fg" data-n="9"><img src="fig/fig09.png" alt="Figura 9" width="1280" height="374"><figcaption><b>Figura 9.</b><i> M = [<span class="m">−</span>1, 1]: interior (azul), frontera (rojo) y exterior (gris).</i></figcaption></figure>
+<div class="call idea"><b class="lab">Caso alternativo</b><p>Si se interpreta M como la intersección <span class="m">⋂</span> I<span class="m">ₙ</span> = {0}: M es acotado; máx = mín = sup = ínf = 0; Int M = <span class="m">∅</span>; Fr M = {0}; Ext M = <span class="m">ℝ</span> <span class="m">∖</span> {0}; M<span class="m">′</span> = <span class="m">∅</span> (0 es un punto aislado); M es cerrado, compacto y no abierto.</p></div>
+<h2 id="ex5">Ejercicio 5. Operaciones con conjuntos e inecuación</h2>
+<p><b>Herramientas.</b> E<span class="m">ᶜ</span> = <span class="m">ℝ</span> <span class="m">∖</span> E; un extremo con corchete pertenece al intervalo y uno con paréntesis no. Para unir o intersecar se comparan los extremos sobre la recta, como se muestra en las Figuras 10 y 11.</p>
+<h3>a) A = (<span class="m">−</span>6, 0) <span class="m">∪</span> (1, 7], B = (<span class="m">−∞</span>, 2] <span class="m">∪</span> [5, 9); M = (A <span class="m">∪</span> B)<span class="m">ᶜ</span></h3>
+<ol><li><b>Ubicar A y B</b> sobre la recta (Figura 10, primer panel).</li><li><b>Simplificar.</b> (<span class="m">−</span>6, 0) <span class="m">⊂</span> (<span class="m">−∞</span>, 2], así que esa parte de A ya está en B.</li><li><b>Unir (1, 7] con (<span class="m">−∞</span>, 2].</b> Como 1 &lt; 2, se solapan: (<span class="m">−∞</span>, 2] <span class="m">∪</span> (1, 7] = (<span class="m">−∞</span>, 7].</li><li><b>Unir con [5, 9).</b> (<span class="m">−∞</span>, 7] <span class="m">∪</span> [5, 9) = (<span class="m">−∞</span>, 9). El 9 queda fuera porque ningún conjunto lo contiene.</li><li><b>Complemento.</b> M = <span class="m">ℝ</span> <span class="m">∖</span> (<span class="m">−∞</span>, 9) = <b>[9, +<span class="m">∞</span>)</b>.</li><li><b>Propiedades.</b> M es cerrado, no acotado superiormente, y mín M = ínf M = 9.</li></ol>
+<h3>b) A = [<span class="m">−</span>5, <span class="m">−</span>2) <span class="m">∪</span> {1}, B = (<span class="m">−∞</span>, <span class="m">−</span>3] <span class="m">∪</span> (0, 4]; M = A <span class="m">∩</span> B<span class="m">ᶜ</span></h3>
+<ol><li><b>Complemento de B.</b> B<span class="m">ᶜ</span> = (<span class="m">−</span>3, 0] <span class="m">∪</span> (4, +<span class="m">∞</span>).</li><li><b>Distribuir.</b> A <span class="m">∩</span> B<span class="m">ᶜ</span> = ([<span class="m">−</span>5, <span class="m">−</span>2) <span class="m">∩</span> B<span class="m">ᶜ</span>) <span class="m">∪</span> ({1} <span class="m">∩</span> B<span class="m">ᶜ</span>).</li><li><b>Primer término.</b> [<span class="m">−</span>5, <span class="m">−</span>2) <span class="m">∩</span> (<span class="m">−</span>3, 0] = (<span class="m">−</span>3, <span class="m">−</span>2) y [<span class="m">−</span>5, <span class="m">−</span>2) <span class="m">∩</span> (4, +<span class="m">∞</span>) = <span class="m">∅</span>.</li><li><b>Segundo término.</b> 1 <span class="m">∈</span> (0, 4] <span class="m">⊂</span> B, luego 1 <span class="m">∉</span> B<span class="m">ᶜ</span> y {1} <span class="m">∩</span> B<span class="m">ᶜ</span> = <span class="m">∅</span>.</li><li><b>Resultado.</b> M = <b>(<span class="m">−</span>3, <span class="m">−</span>2)</b>: abierto, acotado, ínf M = <span class="m">−</span>3 y sup M = <span class="m">−</span>2, sin mínimo ni máximo.</li></ol>
+<figure class="fg" data-n="10"><img src="fig/fig10.png" alt="Figura 10" width="1574" height="894"><figcaption><b>Figura 10.</b><i> Ejercicio 5, incisos a) y b).</i></figcaption></figure>
+<h3>c) M = [(<span class="m">−</span>2, 3] <span class="m">∩</span> [2, 6]<span class="m">ᶜ</span>] <span class="m">∪</span> [(0, 4) <span class="m">∩</span> ((<span class="m">−∞</span>, 2) <span class="m">∪</span> (6, +<span class="m">∞</span>))]</h3>
+<ol><li><b>Complemento común.</b> [2, 6]<span class="m">ᶜ</span> = (<span class="m">−∞</span>, 2) <span class="m">∪</span> (6, +<span class="m">∞</span>); coincide con el conjunto de la segunda llave.</li><li><b>Primera llave.</b> (<span class="m">−</span>2, 3] <span class="m">∩</span> [(<span class="m">−∞</span>, 2) <span class="m">∪</span> (6, +<span class="m">∞</span>)] = (<span class="m">−</span>2, 2) <span class="m">∪</span> <span class="m">∅</span> = (<span class="m">−</span>2, 2).</li><li><b>Segunda llave.</b> (0, 4) <span class="m">∩</span> [(<span class="m">−∞</span>, 2) <span class="m">∪</span> (6, +<span class="m">∞</span>)] = (0, 2).</li><li><b>Unión.</b> (<span class="m">−</span>2, 2) <span class="m">∪</span> (0, 2) = (<span class="m">−</span>2, 2), pues (0, 2) <span class="m">⊂</span> (<span class="m">−</span>2, 2).</li><li><b>Resultado.</b> <b>M = (<span class="m">−</span>2, 2)</b>: abierto, acotado, ínf M = <span class="m">−</span>2 y sup M = 2.</li></ol>
+<h3>d) Resolver |x <span class="m">−</span> 1| <span class="m">≥</span> |x <span class="m">−</span> 4| <span class="m">−</span> |x <span class="m">−</span> 2|</h3>
+<ol><li><b>Reordenar.</b> |x <span class="m">−</span> 1| + |x <span class="m">−</span> 2| <span class="m">≥</span> |x <span class="m">−</span> 4|.</li><li><b>Puntos críticos.</b> x = 1, 2, 4 anulan los argumentos y dividen <span class="m">ℝ</span> en cuatro zonas.</li><li><b>Zona x &lt; 1:</b> (1 <span class="m">−</span> x) + (2 <span class="m">−</span> x) <span class="m">≥</span> 4 <span class="m">−</span> x <span class="m">⟹</span> 3 <span class="m">−</span> 2x <span class="m">≥</span> 4 <span class="m">−</span> x <span class="m">⟹</span> x <span class="m">≤</span> <span class="m">−</span>1. Solución: (<span class="m">−∞</span>, <span class="m">−</span>1].</li><li><b>Zona 1 <span class="m">≤</span> x &lt; 2:</b> (x <span class="m">−</span> 1) + (2 <span class="m">−</span> x) <span class="m">≥</span> 4 <span class="m">−</span> x <span class="m">⟹</span> 1 <span class="m">≥</span> 4 <span class="m">−</span> x <span class="m">⟹</span> x <span class="m">≥</span> 3. Incompatible con [1, 2): <span class="m">∅</span>.</li><li><b>Zona 2 <span class="m">≤</span> x &lt; 4:</b> (x <span class="m">−</span> 1) + (x <span class="m">−</span> 2) <span class="m">≥</span> 4 <span class="m">−</span> x <span class="m">⟹</span> 3x <span class="m">≥</span> 7 <span class="m">⟹</span> x <span class="m">≥</span> 7/3. Solución: [7/3, 4).</li><li><b>Zona x <span class="m">≥</span> 4:</b> (x <span class="m">−</span> 1) + (x <span class="m">−</span> 2) <span class="m">≥</span> x <span class="m">−</span> 4 <span class="m">⟹</span> x <span class="m">≥</span> <span class="m">−</span>1, siempre cierto en esta zona. Solución: [4, +<span class="m">∞</span>).</li><li><b>Unión.</b> <b>C.S. = (<span class="m">−∞</span>, <span class="m">−</span>1] <span class="m">∪</span> [7/3, +<span class="m">∞</span>)</b>.</li><li><b>Verificación.</b> x = 0: 1 <span class="m">≥</span> 2 (falso, 0 <span class="m">∉</span> C.S.). x = 3: 2 <span class="m">≥</span> 1 <span class="m">−</span> 1 = 0 (verdadero). x = <span class="m">−</span>1: 2 <span class="m">≥</span> 5 <span class="m">−</span> 3 = 2 (verdadero, se alcanza la igualdad).</li><li><b>Lectura topológica.</b> El C.S. es cerrado (unión finita de cerrados), no acotado y no conexo; su frontera es {<span class="m">−</span>1, 7/3}.</li></ol>
+<figure class="fg" data-n="11"><img src="fig/fig11.png" alt="Figura 11" width="1574" height="694"><figcaption><b>Figura 11.</b><i> Ejercicio 5, incisos c) y d).</i></figcaption></figure>
+<h2 id="ex6">Ejercicio 6. Acotación, supremo e ínfimo del dominio y del rango</h2>
+<p><b>Teoría aplicada.</b> Para un conjunto S <span class="m">⊂</span> <span class="m">ℝ²</span>, su <b>dominio</b> es la proyección sobre el eje X, Dom S = {x : (x, y) <span class="m">∈</span> S para algún y}, y su <b>rango</b> es la proyección sobre el eje Y. Ambos son subconjuntos de <span class="m">ℝ</span> a los que se aplica la Definición 1.2.</p>
+<h3>a) S = {(x, y) <span class="m">∈</span> <span class="m">ℝ²</span> : x &gt; 0, xy &gt; 9, x + y &lt; 10}</h3>
+<ol><li><b>Despejar y.</b> Como x &gt; 0, de xy &gt; 9 se obtiene y &gt; 9/x; de x + y &lt; 10, y &lt; 10 <span class="m">−</span> x.</li><li><b>Juntar las cotas.</b> 9/x &lt; y &lt; 10 <span class="m">−</span> x.</li><li><b>Condición de existencia de y.</b> Debe cumplirse 9/x &lt; 10 <span class="m">−</span> x, es decir (con x &gt; 0): 9 &lt; 10x <span class="m">−</span> x<span class="m">²</span> <span class="m">⟺</span> x<span class="m">²</span> <span class="m">−</span> 10x + 9 &lt; 0 <span class="m">⟺</span> (x <span class="m">−</span> 1)(x <span class="m">−</span> 9) &lt; 0 <span class="m">⟺</span> 1 &lt; x &lt; 9.</li><li><b>Dominio.</b> Para cada x <span class="m">∈</span> (1, 9) hay al menos un y válido: Dom S = (1, 9).</li><li><b>Rango.</b> Las condiciones xy &gt; 9 y x + y &lt; 10 no cambian al intercambiar x e y (S es simétrico respecto de la recta y = x); además x &gt; 0 se deduce de las otras dos en esa región. Luego Ran S = (1, 9).</li><li><b>Extremos.</b> En ambos casos ínf = 1 y sup = 9, que no pertenecen: los conjuntos son acotados y <b>no tienen máximo ni mínimo</b>.</li><li><b>Observación topológica.</b> S es abierto (desigualdades estrictas), acotado y su frontera está formada por el arco de hipérbola xy = 9 y el segmento de recta x + y = 10 entre (1, 9) y (9, 1).</li></ol>
+<figure class="fg" data-n="12"><img src="fig/fig12.png" alt="Figura 12" width="1336" height="934"><figcaption><b>Figura 12.</b><i> Región S entre la hipérbola xy = 9 y la recta x + y = 10, con sus proyecciones.</i></figcaption></figure>
+<h3>b) T = {(x, y) <span class="m">∈</span> <span class="m">ℝ²</span> : |y| <span class="m">≥</span> x<span class="m">²</span>, |x| <span class="m">≥</span> |y|}</h3>
+<ol><li><b>Combinar.</b> |x| <span class="m">≥</span> |y| <span class="m">≥</span> x<span class="m">²</span>.</li><li><b>Condición sobre x.</b> Debe ser |x| <span class="m">≥</span> x<span class="m">²</span> <span class="m">⟺</span> |x|(1 <span class="m">−</span> |x|) <span class="m">≥</span> 0 <span class="m">⟺</span> |x| <span class="m">≤</span> 1, es decir, x <span class="m">∈</span> [<span class="m">−</span>1, 1].</li><li><b>Todo x <span class="m">∈</span> [<span class="m">−</span>1, 1] aparece.</b> El punto (x, x) cumple |x| <span class="m">≥</span> x<span class="m">²</span> y |x| <span class="m">≥</span> |x|; luego Dom T = [<span class="m">−</span>1, 1].</li><li><b>Rango.</b> |y| <span class="m">≤</span> |x| <span class="m">≤</span> 1, así y <span class="m">∈</span> [<span class="m">−</span>1, 1]; y todo y <span class="m">∈</span> [<span class="m">−</span>1, 1] aparece mediante el punto (y, y). Ran T = [<span class="m">−</span>1, 1].</li><li><b>Extremos.</b> En ambos casos máx = sup = 1 y mín = ínf = <span class="m">−</span>1, que sí pertenecen.</li><li><b>Observación topológica.</b> T es cerrado (desigualdades no estrictas entre funciones continuas) y acotado, luego compacto. Sus cuatro «pétalos» se unen en el origen, de modo que T es conexo; los puntos (±1, ±1) y (0, 0) son frontera.</li></ol>
+<figure class="fg" data-n="13"><img src="fig/fig13.png" alt="Figura 13" width="984" height="934"><figcaption><b>Figura 13.</b><i> Región T: cuatro pétalos cerrados entre |y| = x<span class="m">²</span> y |y| = |x|.</i></figcaption></figure>
+<div class="tw"><table><tr><th><b>Conjunto</b></th><th><b>Dominio</b></th><th><b>Rango</b></th><th><b>ínf</b></th><th><b>sup</b></th><th><b>mín</b></th><th><b>máx</b></th></tr><tr><td>S</td><td>(1, 9)</td><td>(1, 9)</td><td>1</td><td>9</td><td>no existe</td><td>no existe</td></tr><tr><td>T</td><td>[<span class="m">−</span>1, 1]</td><td>[<span class="m">−</span>1, 1]</td><td><span class="m">−</span>1</td><td>1</td><td><span class="m">−</span>1</td><td>1</td></tr></table></div>
+<h2 id="ex7">Ejercicio 7. Interior, exterior, frontera, acumulación y vecindades en <span class="m">ℝ²</span></h2>
+<p><b>Método</b> (sección <a href="#cap-1" data-go data-sec="s1-7">1.7</a>): (1) escribir las curvas frontera en forma principal; (2) estudiar qué regiones cumplen las desigualdades; (3) decidir qué partes de las curvas pertenecen al conjunto; (4) comprobar con vecindades concretas.</p>
+<h3>a) M = {(x, y) : x<span class="m">²</span> <span class="m">−</span> 4 &lt; |y <span class="m">−</span> 4|}</h3>
+<ol><li><b>Quitar el valor absoluto.</b> |y <span class="m">−</span> 4| &gt; x<span class="m">²</span> <span class="m">−</span> 4 <span class="m">⟺</span> y <span class="m">−</span> 4 &gt; x<span class="m">²</span> <span class="m">−</span> 4 ó y <span class="m">−</span> 4 &lt; 4 <span class="m">−</span> x<span class="m">²</span> (la equivalencia vale aunque x<span class="m">²</span> <span class="m">−</span> 4 &lt; 0).</li><li><b>Simplificar.</b> M = {y &gt; x<span class="m">²</span>} <span class="m">∪</span> {y &lt; 8 <span class="m">−</span> x<span class="m">²</span>}.</li><li><b>Curvas frontera.</b> y = x<span class="m">²</span> (vértice (0, 0), abre hacia arriba) e y = 8 <span class="m">−</span> x<span class="m">²</span> (vértice (0, 8), abre hacia abajo). Se cortan donde x<span class="m">²</span> = 8 <span class="m">−</span> x<span class="m">²</span>, es decir, en (±2, 4).</li><li><b>Complemento.</b> M<span class="m">ᶜ</span> = {8 <span class="m">−</span> x<span class="m">²</span> <span class="m">≤</span> y <span class="m">≤</span> x<span class="m">²</span>}, que es no vacío solo si 8 <span class="m">−</span> x<span class="m">²</span> <span class="m">≤</span> x<span class="m">²</span> <span class="m">⟺</span> |x| <span class="m">≥</span> 2: son dos regiones cerradas, a la izquierda y a la derecha.</li><li><b>Interior.</b> M es unión de dos abiertos (desigualdades estrictas): Int M = M.</li><li><b>Exterior.</b> Ext M = Int M<span class="m">ᶜ</span> = {|x| &gt; 2, 8 <span class="m">−</span> x<span class="m">²</span> &lt; y &lt; x<span class="m">²</span>}.</li><li><b>Frontera.</b> Fr M = {|x| <span class="m">≥</span> 2, y = x<span class="m">²</span>} <span class="m">∪</span> {|x| <span class="m">≥</span> 2, y = 8 <span class="m">−</span> x<span class="m">²</span>}; incluye los vértices (±2, 4) de M<span class="m">ᶜ</span>. Los arcos de parábola con |x| &lt; 2 están dentro de M y son puntos interiores.</li><li><b>Acumulación.</b> M no tiene puntos aislados: M<span class="m">′</span> = M̄ = M <span class="m">∪</span> Fr M = <span class="m">ℝ²</span> <span class="m">∖</span> Ext M.</li><li><b>Vecindades.</b> P = (0, 0) <span class="m">∈</span> Int M: si (x, y) <span class="m">∈</span> B(P, 1), entonces |x| &lt; 1, x<span class="m">²</span> <span class="m">−</span> 4 &lt; 0 <span class="m">≤</span> |y <span class="m">−</span> 4|, y B(P, 1) <span class="m">⊂</span> M. Q = (3, 9) <span class="m">∈</span> Fr M: Q <span class="m">∉</span> M (pues 5 &lt; 5 es falso), pero toda B(Q, r) contiene a (3, 9 + r/2) <span class="m">∈</span> M.</li><li><b>Clasificación.</b> M es abierto, no cerrado, no acotado y conexo.</li></ol>
+<figure class="fg" data-n="14"><img src="fig/fig14.png" alt="Figura 14" width="1153" height="1025"><figcaption><b>Figura 14.</b><i> Conjunto M (azul) y su complemento (gris); los arcos discontinuos forman la frontera.</i></figcaption></figure>
+<h3>b) N = {(x, y) : y<span class="m">²</span> + x <span class="m">−</span> 2 <span class="m">≥</span> 0 <span class="m">∧</span> y<span class="m">²</span> <span class="m">−</span> 2 <span class="m">−</span> x &lt; 0}</h3>
+<ol><li><b>Despejar x.</b> y<span class="m">²</span> + x <span class="m">−</span> 2 <span class="m">≥</span> 0 <span class="m">⟺</span> x <span class="m">≥</span> 2 <span class="m">−</span> y<span class="m">²</span>;  y<span class="m">²</span> <span class="m">−</span> 2 <span class="m">−</span> x &lt; 0 <span class="m">⟺</span> x &gt; y<span class="m">²</span> <span class="m">−</span> 2.</li><li><b>Curvas.</b> x = 2 <span class="m">−</span> y<span class="m">²</span> (parábola horizontal, vértice (2, 0), abre a la izquierda) y x = y<span class="m">²</span> <span class="m">−</span> 2 (vértice (<span class="m">−</span>2, 0), abre a la derecha).</li><li><b>Cortes.</b> 2 <span class="m">−</span> y<span class="m">²</span> = y<span class="m">²</span> <span class="m">−</span> 2 <span class="m">⟺</span> y<span class="m">²</span> = 2: los puntos (0, ±<span class="m">√</span>2).</li><li><b>Combinar.</b> N exige que x supere a ambas cotas. Como máx{2 <span class="m">−</span> y<span class="m">²</span>, y<span class="m">²</span> <span class="m">−</span> 2} = |y<span class="m">²</span> <span class="m">−</span> 2|, N es la región a la derecha de la curva x = |y<span class="m">²</span> <span class="m">−</span> 2|.</li><li><b>¿Qué parte del borde pertenece a N?</b> Si |y| &lt; <span class="m">√</span>2 manda la cota 2 <span class="m">−</span> y<span class="m">²</span> (desigualdad <span class="m">≥</span>): ese arco <b>sí</b> pertenece a N. Si |y| <span class="m">≥</span> <span class="m">√</span>2 manda y<span class="m">²</span> <span class="m">−</span> 2 (desigualdad &gt;): esas ramas <b>no</b> pertenecen a N, incluidos los puntos (0, ±<span class="m">√</span>2).</li><li><b>Interior y exterior.</b> Int N = {x &gt; |y<span class="m">²</span> <span class="m">−</span> 2|};  Ext N = {x &lt; |y<span class="m">²</span> <span class="m">−</span> 2|}.</li><li><b>Frontera.</b> Fr N = {x = |y<span class="m">²</span> <span class="m">−</span> 2|} = {x = 2 <span class="m">−</span> y<span class="m">²</span>, |y| <span class="m">≤</span> <span class="m">√</span>2} <span class="m">∪</span> {x = y<span class="m">²</span> <span class="m">−</span> 2, |y| <span class="m">≥</span> <span class="m">√</span>2}.</li><li><b>Acumulación.</b> N<span class="m">′</span> = N̄ = {x <span class="m">≥</span> |y<span class="m">²</span> <span class="m">−</span> 2|}.</li><li><b>Vecindades.</b> P = (4, 0) <span class="m">∈</span> Int N: en B(P, 1) se tiene x &gt; 3 y |y| &lt; 1, luego |y<span class="m">²</span> <span class="m">−</span> 2| <span class="m">≤</span> 2 &lt; x. Q = (0, <span class="m">√</span>2) <span class="m">∈</span> Fr N y Q <span class="m">∉</span> N: toda B(Q, r) contiene a (r/2, <span class="m">√</span>2) <span class="m">∈</span> N y al propio Q <span class="m">∈</span> N<span class="m">ᶜ</span>.</li><li><b>Clasificación.</b> N <b>no es abierto</b> (contiene puntos frontera, como (2, 0)) ni <b>cerrado</b> (no contiene la frontera (0, <span class="m">√</span>2)); no es acotado.</li></ol>
+<figure class="fg" data-n="15"><img src="fig/fig15.png" alt="Figura 15" width="1565" height="810"><figcaption><b>Figura 15.</b><i> Conjunto N: el arco continuo pertenece a N; las ramas discontinuas no.</i></figcaption></figure>
+<h3>c) Y = {(x, y) : x &gt; 2|x <span class="m">−</span> 1| + |y<span class="m">²</span> <span class="m">−</span> 2y|}</h3>
+<ol><li><b>Abreviar.</b> Sea k = |y<span class="m">²</span> <span class="m">−</span> 2y| <span class="m">≥</span> 0. La condición es x &gt; 2|x <span class="m">−</span> 1| + k.</li><li><b>Caso x <span class="m">≥</span> 1</b> (|x <span class="m">−</span> 1| = x <span class="m">−</span> 1): x &gt; 2x <span class="m">−</span> 2 + k <span class="m">⟹</span> x &lt; 2 <span class="m">−</span> k.</li><li><b>Caso x &lt; 1</b> (|x <span class="m">−</span> 1| = 1 <span class="m">−</span> x): x &gt; 2 <span class="m">−</span> 2x + k <span class="m">⟹</span> x &gt; (2 + k)/3.</li><li><b>Compatibilidad.</b> Hay solución en x si (2 + k)/3 &lt; 2 <span class="m">−</span> k <span class="m">⟺</span> 2 + k &lt; 6 <span class="m">−</span> 3k <span class="m">⟺</span> k &lt; 1. En ese caso (2 + k)/3 &lt; 1 &lt; 2 <span class="m">−</span> k, y ambos casos se reúnen en (2 + k)/3 &lt; x &lt; 2 <span class="m">−</span> k.</li><li><b>Restricción sobre y.</b> |y<span class="m">²</span> <span class="m">−</span> 2y| &lt; 1 <span class="m">⟺</span> <span class="m">−</span>1 &lt; y<span class="m">²</span> <span class="m">−</span> 2y &lt; 1. La desigualdad derecha da (y <span class="m">−</span> 1)<span class="m">²</span> &lt; 2, es decir, y <span class="m">∈</span> (1 <span class="m">−</span> <span class="m">√</span>2, 1 + <span class="m">√</span>2); la izquierda equivale a (y <span class="m">−</span> 1)<span class="m">²</span> &gt; 0, es decir, y <span class="m">≠</span> 1.</li><li><b>Descripción.</b> Y = {(x, y) : y <span class="m">∈</span> (1 <span class="m">−</span> <span class="m">√</span>2, 1 + <span class="m">√</span>2), y <span class="m">≠</span> 1, (2 + k)/3 &lt; x &lt; 2 <span class="m">−</span> k}: <b>dos regiones</b> separadas por la recta y = 1.</li><li><b>Interior.</b> Desigualdad estricta entre funciones continuas: Y es abierto, Int Y = Y.</li><li><b>Frontera.</b> Fr Y = {x = 2|x <span class="m">−</span> 1| + k} = {|y <span class="m">−</span> 1| <span class="m">≤</span> <span class="m">√</span>2 : x = (2 + k)/3 ó x = 2 <span class="m">−</span> k}. Contiene los puntos de «estrangulamiento» (1, 1 <span class="m">−</span> <span class="m">√</span>2), (1, 1) y (1, 1 + <span class="m">√</span>2), donde k = 1 y ambas curvas coinciden.</li><li><b>Exterior y acumulación.</b> Ext Y = {x &lt; 2|x <span class="m">−</span> 1| + |y<span class="m">²</span> <span class="m">−</span> 2y|};  Y<span class="m">′</span> = Ȳ = {x <span class="m">≥</span> 2|x <span class="m">−</span> 1| + |y<span class="m">²</span> <span class="m">−</span> 2y|} = Y <span class="m">∪</span> Fr Y.</li><li><b>Vecindades.</b> P = (1, 0) <span class="m">∈</span> Y: en B(P, 1/10) se cumple x &gt; 0,9 y 2|x <span class="m">−</span> 1| + |y<span class="m">²</span> <span class="m">−</span> 2y| &lt; 0,2 + (0,01 + 0,2) = 0,41 &lt; x, luego B(P, 1/10) <span class="m">⊂</span> Y. Q = (1, 1) <span class="m">∈</span> Fr Y y Q <span class="m">∉</span> Y: con t = y <span class="m">−</span> 1 se obtiene k = 1 <span class="m">−</span> t<span class="m">²</span>, y hay puntos de Y en cada B(Q, r) cuando 1 <span class="m">−</span> t<span class="m">²</span>/3 &lt; x &lt; 1 + t<span class="m">²</span> con t <span class="m">≠</span> 0 pequeño.</li><li><b>Clasificación.</b> Y es abierto, acotado y <b>no conexo</b> (sus dos componentes están separadas por y = 1).</li></ol>
+<figure class="fg" data-n="16"><img src="fig/fig16.png" alt="Figura 16" width="985" height="871"><figcaption><b>Figura 16.</b><i> Conjunto Y: dos regiones abiertas que se tocan solo en puntos de su frontera.</i></figcaption></figure>
+<div class="tw"><table><tr><th><b>Conjunto</b></th><th><b>Abierto</b></th><th><b>Cerrado</b></th><th><b>Acotado</b></th><th><b>Conexo</b></th><th><b>Puntos de prueba</b></th></tr><tr><td>M</td><td>Sí</td><td>No</td><td>No</td><td>Sí</td><td>P = (0, 0) <span class="m">∈</span> Int; Q = (3, 9) <span class="m">∈</span> Fr</td></tr><tr><td>N</td><td>No</td><td>No</td><td>No</td><td>Sí</td><td>P = (4, 0) <span class="m">∈</span> Int; Q = (0, <span class="m">√</span>2) <span class="m">∈</span> Fr</td></tr><tr><td>Y</td><td>Sí</td><td>No</td><td>Sí</td><td>No</td><td>P = (1, 0) <span class="m">∈</span> Int; Q = (1, 1) <span class="m">∈</span> Fr</td></tr></table></div>
+</section>
+
+<section class="cap" id="cap-3" data-title="Ejercicios prácticos" data-kick="Capítulo 3" data-grp="Parte I" hidden>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">3</span><h1>Ejercicios prácticos</h1></header>
+<h2 id="s3-1">3.1 Ejercicios resueltos adicionales</h2>
+<h3>Ejemplo R1. Supremo mediante la caracterización <span class="m">ε</span></h3>
+<p>Sea A = {n/(n + 1) : n <span class="m">∈</span> <span class="m">ℤ⁺</span>}. Hallar su ínfimo y su supremo, y decidir si tiene mínimo y máximo.</p>
+<ol><li><b>Monotonía.</b> n/(n + 1) = 1 <span class="m">−</span> 1/(n + 1) crece con n: 1/2 &lt; 2/3 &lt; 3/4 &lt; …; por tanto mín A = ínf A = 1/2.</li><li><b>Cota superior.</b> n &lt; n + 1 <span class="m">⟹</span> n/(n + 1) &lt; 1 para todo n.</li><li><b>Condición <span class="m">ε</span>.</b> Dado <span class="m">ε</span> &gt; 0, se busca n con n/(n + 1) &gt; 1 <span class="m">−</span> <span class="m">ε</span> <span class="m">⟺</span> 1/(n + 1) &lt; <span class="m">ε</span> <span class="m">⟺</span> n &gt; 1/<span class="m">ε</span> <span class="m">−</span> 1, que existe por la propiedad arquimediana.</li><li><b>Conclusión.</b> Por el Teorema 1.1, sup A = 1; como 1 <span class="m">∉</span> A, A no tiene máximo. Además A<span class="m">′</span> = {1}.</li></ol>
+<h3>Ejemplo R2. Supremo de una suma de conjuntos</h3>
+<p>Sean A, B <span class="m">⊂</span> <span class="m">ℝ</span> no vacíos y acotados superiormente, y A + B = {a + b : a <span class="m">∈</span> A, b <span class="m">∈</span> B}. Demostrar que sup(A + B) = sup A + sup B.</p>
+<ol><li><b>Cota superior.</b> Sean <span class="m">α</span> = sup A y <span class="m">β</span> = sup B. Para a <span class="m">∈</span> A y b <span class="m">∈</span> B: a + b <span class="m">≤</span> <span class="m">α</span> + <span class="m">β</span>. Luego A + B está acotado y sup(A + B) <span class="m">≤</span> <span class="m">α</span> + <span class="m">β</span>.</li><li><b>Condición <span class="m">ε</span>.</b> Dado <span class="m">ε</span> &gt; 0, existen a <span class="m">∈</span> A con a &gt; <span class="m">α</span> <span class="m">−</span> <span class="m">ε</span>/2 y b <span class="m">∈</span> B con b &gt; <span class="m">β</span> <span class="m">−</span> <span class="m">ε</span>/2 (Teorema 1.1).</li><li><b>Sumar.</b> a + b &gt; <span class="m">α</span> + <span class="m">β</span> <span class="m">−</span> <span class="m">ε</span>, con a + b <span class="m">∈</span> A + B.</li><li><b>Conclusión.</b> Por el Teorema 1.1, sup(A + B) = <span class="m">α</span> + <span class="m">β</span>. <span class="m">∎</span></li></ol>
+<h3>Ejemplo R3. Un conjunto con infinitos puntos de acumulación</h3>
+<p>Sea E = {1/n + 1/m : n, m <span class="m">∈</span> <span class="m">ℤ⁺</span>}. Hallar Int E, E<span class="m">′</span>, Ē y Fr E, y decidir si E es abierto o cerrado.</p>
+<ol><li><b>Interior.</b> E <span class="m">⊂</span> <span class="m">ℚ</span> y todo intervalo contiene irracionales (densidad): ningún punto es interior. Int E = <span class="m">∅</span>.</li><li><b>Los 1/n son de acumulación.</b> Para n fijo, 1/n + 1/m <span class="m">→</span> 1/n cuando m <span class="m">→</span> <span class="m">∞</span>, con términos distintos de 1/n. Además 2/k <span class="m">→</span> 0, así que 0 <span class="m">∈</span> E<span class="m">′</span>.</li><li><b>No hay otros.</b> Si una sucesión de puntos distintos 1/n<span class="m">ₖ</span> + 1/m<span class="m">ₖ</span> converge a x, alguno de los índices debe tender a <span class="m">∞</span> (solo hay finitos pares con índices acotados); si m<span class="m">ₖ</span> <span class="m">→</span> <span class="m">∞</span>, entonces 1/n<span class="m">ₖ</span> <span class="m">→</span> x, y x <span class="m">∈</span> {1/n} <span class="m">∪</span> {0}, pues este conjunto es cerrado.</li><li><b>Resultado.</b> E<span class="m">′</span> = {0} <span class="m">∪</span> {1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>}. Como 1/n = 1/(2n) + 1/(2n) <span class="m">∈</span> E, se tiene Ē = E <span class="m">∪</span> E<span class="m">′</span> = E <span class="m">∪</span> {0} y Fr E = Ē <span class="m">∖</span> Int E = E <span class="m">∪</span> {0}.</li><li><b>Clasificación.</b> E no es abierto (Int E = <span class="m">∅</span>) ni cerrado (0 <span class="m">∈</span> E<span class="m">′</span> pero 0 <span class="m">∉</span> E). Es acotado: 0 &lt; x <span class="m">≤</span> 2.</li></ol>
+<h3>Ejemplo R4. Un conjunto del plano con un punto aislado</h3>
+<p>Sea A = {(x, y) : 1 <span class="m">≤</span> x<span class="m">²</span> + y<span class="m">²</span> &lt; 4} <span class="m">∪</span> {(0, 0)} (Figura 17). Clasificar sus puntos.</p>
+<figure class="fg" data-n="17"><img src="fig/fig17.png" alt="Figura 17" width="812" height="838"><figcaption><b>Figura 17.</b><i> Corona circular semiabierta con un punto aislado en el origen.</i></figcaption></figure>
+<ol><li><b>Interior.</b> Los puntos con 1 &lt; x<span class="m">²</span> + y<span class="m">²</span> &lt; 4 tienen una bola contenida en A. El origen no es interior. Int A = {1 &lt; x<span class="m">²</span> + y<span class="m">²</span> &lt; 4}.</li><li><b>Exterior.</b> Ext A = {0 &lt; x<span class="m">²</span> + y<span class="m">²</span> &lt; 1} <span class="m">∪</span> {x<span class="m">²</span> + y<span class="m">²</span> &gt; 4}.</li><li><b>Frontera.</b> Fr A = {x<span class="m">²</span> + y<span class="m">²</span> = 1} <span class="m">∪</span> {x<span class="m">²</span> + y<span class="m">²</span> = 4} <span class="m">∪</span> {(0, 0)}. El círculo de radio 1 pertenece a A; el de radio 2, no.</li><li><b>Acumulación.</b> A<span class="m">′</span> = {1 <span class="m">≤</span> x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4}. El origen es un <b>punto aislado</b>: B((0, 0), 1/2) <span class="m">∩</span> A = {(0, 0)}.</li><li><b>Clasificación.</b> A no es abierto (contiene puntos frontera) ni cerrado (le falta el círculo x<span class="m">²</span> + y<span class="m">²</span> = 4); es acotado pero no compacto, y no es conexo.</li></ol>
+<h2 id="s3-2">3.2 Ejercicios propuestos</h2>
+<p class="prog" data-prog="s3-2"></p>
+<p>Los ejercicios están agrupados por tema y en orden creciente de dificultad. Las respuestas se encuentran en la sección <a href="#cap-3" data-go data-sec="s3-3">3.3</a>.</p>
+<h3>A. Acotación, supremo e ínfimo</h3>
+<ol><li>Sea A = {(<span class="m">−</span>1)<span class="m">ⁿ</span> + 1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>}. Halle sus cinco primeros términos, su ínfimo, supremo, mínimo y máximo (si existen), y sus puntos de acumulación.<details class="ans"><summary>Ver respuesta</summary><p><b>A1</b> 0, 3/2, <span class="m">−</span>2/3, 5/4, <span class="m">−</span>4/5. ínf A = <span class="m">−</span>1 (no es mínimo); sup A = máx A = 3/2. A<span class="m">′</span> = {<span class="m">−</span>1, 1}.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A1"> Resuelto</label></li><li>Exprese como intervalo B = {x <span class="m">∈</span> <span class="m">ℝ</span> : x<span class="m">²</span> <span class="m">−</span> 3x <span class="m">−</span> 4 &lt; 0} y determine su ínfimo y supremo.<details class="ans"><summary>Ver respuesta</summary><p><b>A2</b> (x <span class="m">−</span> 4)(x + 1) &lt; 0 <span class="m">⟹</span> B = (<span class="m">−</span>1, 4); ínf B = <span class="m">−</span>1, sup B = 4; sin mínimo ni máximo.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A2"> Resuelto</label></li><li>Resuelva |2x <span class="m">−</span> 3| <span class="m">≥</span> |x + 1| y decida si el conjunto solución es acotado.<details class="ans"><summary>Ver respuesta</summary><p><b>A3</b> Elevando al cuadrado: 3x<span class="m">²</span> <span class="m">−</span> 14x + 8 <span class="m">≥</span> 0 <span class="m">⟹</span> C.S. = (<span class="m">−∞</span>, 2/3] <span class="m">∪</span> [4, +<span class="m">∞</span>). No es acotado.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A3"> Resuelto</label></li><li>Demuestre que si <span class="m">∅</span> <span class="m">≠</span> A <span class="m">⊂</span> B y B está acotado superiormente, entonces sup A <span class="m">≤</span> sup B.<details class="ans"><summary>Ver respuesta</summary><p><b>A4</b> sup B es cota superior de B <span class="m">⊃</span> A; luego es cota superior de A y sup A <span class="m">≤</span> sup B.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A4"> Resuelto</label></li><li>Sea A <span class="m">≠</span> <span class="m">∅</span> acotado y c &lt; 0. Demuestre que sup(cA) = c · ínf A, donde cA = {ca : a <span class="m">∈</span> A}.<details class="ans"><summary>Ver respuesta</summary><p><b>A5</b> Si t = ínf A, entonces ca <span class="m">≤</span> ct para todo a (c &lt; 0), y para <span class="m">ε</span> &gt; 0 existe a &lt; t + <span class="m">ε</span>/|c|, de donde ca &gt; ct <span class="m">−</span> <span class="m">ε</span>.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A5"> Resuelto</label></li><li>Use la propiedad arquimediana para probar que ínf{1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>} = 0.<details class="ans"><summary>Ver respuesta</summary><p><b>A6</b> 0 es cota inferior y, dado <span class="m">ε</span> &gt; 0, existe n con 1/n &lt; <span class="m">ε</span> = 0 + <span class="m">ε</span> (Teorema 1.1).</p></details><label class="done"><input type="checkbox" data-ex="s3-2-A6"> Resuelto</label></li></ol>
+<h3>B. Intervalos encajados</h3>
+<ol start="7"><li>¿Es I<span class="m">ₙ</span> = [1 <span class="m">−</span> 1/n, 1 + 1/n] una sucesión encajada? Halle <span class="m">⋂</span> I<span class="m">ₙ</span>.<details class="ans"><summary>Ver respuesta</summary><p><b>B7</b> Sí (a<span class="m">ₙ</span> crece, b<span class="m">ₙ</span> decrece, longitud 2/n <span class="m">→</span> 0); <span class="m">⋂</span> I<span class="m">ₙ</span> = {1}.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-B7"> Resuelto</label></li><li>La sucesión I<span class="m">ₙ</span> = (0, 1/n) cumple I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span>, pero <span class="m">⋂</span> I<span class="m">ₙ</span> = <span class="m">∅</span>. Explique por qué esto no contradice el teorema de Cantor.<details class="ans"><summary>Ver respuesta</summary><p><b>B8</b> Los intervalos (0, 1/n) no son cerrados; el teorema exige intervalos cerrados y acotados.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-B8"> Resuelto</label></li><li>Muestre que I<span class="m">ₙ</span> = [n, +<span class="m">∞</span>) es una sucesión de cerrados con I<span class="m">ₙ₊₁</span> <span class="m">⊂</span> I<span class="m">ₙ</span> y <span class="m">⋂</span> I<span class="m">ₙ</span> = <span class="m">∅</span>. ¿Qué hipótesis falla?<details class="ans"><summary>Ver respuesta</summary><p><b>B9</b> Los intervalos no son acotados; por la propiedad arquimediana ningún x está en todos.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-B9"> Resuelto</label></li><li>Analice si I<span class="m">ₙ</span> = [1/(n + 1), 2 <span class="m">−</span> 1/n] es encajada. Halle <span class="m">⋃</span> I<span class="m">ₙ</span> y <span class="m">⋂</span> I<span class="m">ₙ</span>.<details class="ans"><summary>Ver respuesta</summary><p><b>B10</b> No es encajada: los intervalos crecen. <span class="m">⋃</span> I<span class="m">ₙ</span> = (0, 2) y <span class="m">⋂</span> I<span class="m">ₙ</span> = I<span class="m">₁</span> = [1/2, 1].</p></details><label class="done"><input type="checkbox" data-ex="s3-2-B10"> Resuelto</label></li></ol>
+<h3>C. Operaciones con conjuntos e inecuaciones</h3>
+<ol start="11"><li>Sean A = [<span class="m">−</span>4, 1) <span class="m">∪</span> (3, 6] y B = (<span class="m">−</span>2, 5). Halle A <span class="m">∩</span> B, A <span class="m">∖</span> B y (A <span class="m">∪</span> B)<span class="m">ᶜ</span>.<details class="ans"><summary>Ver respuesta</summary><p><b>C11</b> A <span class="m">∩</span> B = (<span class="m">−</span>2, 1) <span class="m">∪</span> (3, 5);  A <span class="m">∖</span> B = [<span class="m">−</span>4, <span class="m">−</span>2] <span class="m">∪</span> [5, 6];  (A <span class="m">∪</span> B)<span class="m">ᶜ</span> = (<span class="m">−∞</span>, <span class="m">−</span>4) <span class="m">∪</span> (6, +<span class="m">∞</span>).</p></details><label class="done"><input type="checkbox" data-ex="s3-2-C11"> Resuelto</label></li><li>Resuelva |x <span class="m">−</span> 3| + |x + 2| <span class="m">≤</span> 7 e interprete el resultado como suma de distancias.<details class="ans"><summary>Ver respuesta</summary><p><b>C12</b> C.S. = [<span class="m">−</span>3, 4]: puntos cuya suma de distancias a 3 y a <span class="m">−</span>2 es a lo más 7.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-C12"> Resuelto</label></li><li>Resuelva |x<span class="m">²</span> <span class="m">−</span> 4| &lt; 3x.<details class="ans"><summary>Ver respuesta</summary><p><b>C13</b> Se requiere x &gt; 0; resolviendo x<span class="m">²</span> <span class="m">−</span> 3x <span class="m">−</span> 4 &lt; 0 y x<span class="m">²</span> + 3x <span class="m">−</span> 4 &gt; 0: C.S. = (1, 4).</p></details><label class="done"><input type="checkbox" data-ex="s3-2-C13"> Resuelto</label></li><li>Halle M = [(<span class="m">−∞</span>, 2] <span class="m">∩</span> [<span class="m">−</span>3, 5)<span class="m">ᶜ</span>] <span class="m">∪</span> [(0, 4] <span class="m">∖</span> [1, 3)], y determine su supremo e ínfimo.<details class="ans"><summary>Ver respuesta</summary><p><b>C14</b> M = (<span class="m">−∞</span>, <span class="m">−</span>3) <span class="m">∪</span> (0, 1) <span class="m">∪</span> [3, 4]; no tiene ínfimo (no acotado inferiormente); sup M = máx M = 4.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-C14"> Resuelto</label></li></ol>
+<h3>D. Topología en la recta</h3>
+<ol start="15"><li>Para E = {1/n : n <span class="m">∈</span> <span class="m">ℤ⁺</span>}, halle Int E, Fr E, E<span class="m">′</span> y Ē. ¿Es abierto? ¿Es cerrado?<details class="ans"><summary>Ver respuesta</summary><p><b>D15</b> Int E = <span class="m">∅</span>; E<span class="m">′</span> = {0}; Fr E = Ē = E <span class="m">∪</span> {0}. No es abierto ni cerrado; todos sus puntos son aislados.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-D15"> Resuelto</label></li><li>Para E = <span class="m">ℚ</span> <span class="m">∩</span> [0, 1], halle Int E, Ext E, Fr E y E<span class="m">′</span>.<details class="ans"><summary>Ver respuesta</summary><p><b>D16</b> Int E = <span class="m">∅</span>; Ext E = (<span class="m">−∞</span>, 0) <span class="m">∪</span> (1, +<span class="m">∞</span>); Fr E = E<span class="m">′</span> = [0, 1].</p></details><label class="done"><input type="checkbox" data-ex="s3-2-D16"> Resuelto</label></li><li>Para E = (0, 1) <span class="m">∪</span> {2} <span class="m">∪</span> [3, 4], halle Int E, Fr E, E<span class="m">′</span>, los puntos aislados y Ē. Clasifique E.<details class="ans"><summary>Ver respuesta</summary><p><b>D17</b> Int E = (0, 1) <span class="m">∪</span> (3, 4); Fr E = {0, 1, 2, 3, 4}; E<span class="m">′</span> = [0, 1] <span class="m">∪</span> [3, 4]; 2 es aislado; Ē = [0, 1] <span class="m">∪</span> {2} <span class="m">∪</span> [3, 4]. Ni abierto ni cerrado; acotado.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-D17"> Resuelto</label></li><li>Demuestre que la intersección de dos conjuntos abiertos de <span class="m">ℝ</span> es abierta. Dé una familia infinita de abiertos cuya intersección no sea abierta.<details class="ans"><summary>Ver respuesta</summary><p><b>D18</b> Si x <span class="m">∈</span> A <span class="m">∩</span> B, existen r<span class="m">₁</span>, r<span class="m">₂</span> con V(x, r<span class="m">ᵢ</span>) contenido en cada uno; sirve r = mín{r<span class="m">₁</span>, r<span class="m">₂</span>}. Ejemplo: <span class="m">⋂</span> (<span class="m">−</span>1/n, 1/n) = {0}.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-D18"> Resuelto</label></li><li>Demuestre que todo conjunto finito de <span class="m">ℝ</span> es cerrado y no tiene puntos de acumulación.<details class="ans"><summary>Ver respuesta</summary><p><b>D19</b> Si F = {x<span class="m">₁</span>, …, x<span class="m">ₖ</span>} y x es cualquier real, con r menor que las distancias positivas |x <span class="m">−</span> x<span class="m">ᵢ</span>| la vecindad V(x, r) no contiene puntos de F distintos de x. Así F<span class="m">′</span> = <span class="m">∅</span> <span class="m">⊂</span> F.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-D19"> Resuelto</label></li></ol>
+<h3>E. Topología en el plano</h3>
+<ol start="20"><li>Sea A = {(x, y) : x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4, y &gt; 0}. Grafique A y halle Int A, Fr A y A<span class="m">′</span>. ¿Es abierto, cerrado o compacto?<details class="ans"><summary>Ver respuesta</summary><p><b>E20</b> Int A = {x<span class="m">²</span> + y<span class="m">²</span> &lt; 4, y &gt; 0}; Fr A = {x<span class="m">²</span> + y<span class="m">²</span> = 4, y <span class="m">≥</span> 0} <span class="m">∪</span> {[<span class="m">−</span>2, 2] × {0}}; A<span class="m">′</span> = {x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4, y <span class="m">≥</span> 0}. Ni abierto ni cerrado; acotado, no compacto.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E20"> Resuelto</label></li><li>Sea B = {(x, y) : |x| + |y| &lt; 1}. Identifique B como una bola y halle Fr B y B<span class="m">′</span>.<details class="ans"><summary>Ver respuesta</summary><p><b>E21</b> Es la bola de centro (0, 0) y radio 1 para d<span class="m">₁</span> (rombo); es abierto. Fr B = {|x| + |y| = 1}; B<span class="m">′</span> = {|x| + |y| <span class="m">≤</span> 1}.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E21"> Resuelto</label></li><li>Sea C = {(x, y) : x<span class="m">²</span> <span class="m">≤</span> y <span class="m">≤</span> 2 <span class="m">−</span> x<span class="m">²</span>}. Halle los puntos de corte de las curvas frontera, Dom C, Ran C, Int C y Fr C. ¿Es compacto?<details class="ans"><summary>Ver respuesta</summary><p><b>E22</b> Cortes en (±1, 1). Dom C = [<span class="m">−</span>1, 1]; Ran C = [0, 2]; Int C = {x<span class="m">²</span> &lt; y &lt; 2 <span class="m">−</span> x<span class="m">²</span>}; Fr C = los dos arcos con |x| <span class="m">≤</span> 1. Es compacto.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E22"> Resuelto</label></li><li>Con C del ejercicio anterior, determine un radio r &gt; 0 tal que B((0, 1), r) <span class="m">⊂</span> C.<details class="ans"><summary>Ver respuesta</summary><p><b>E23</b> Sirve r = 1/2: si |x| &lt; 1/2 y 1/2 &lt; y &lt; 3/2, entonces x<span class="m">²</span> &lt; 1/4 &lt; y &lt; 3/2 &lt; 7/4 &lt; 2 <span class="m">−</span> x<span class="m">²</span>.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E23"> Resuelto</label></li><li>Sea D = {(x, y) : xy &gt; 1}. Halle Fr D, Dom D y Ran D. ¿Es D conexo?<details class="ans"><summary>Ver respuesta</summary><p><b>E24</b> Fr D = {xy = 1} (hipérbola); Dom D = Ran D = <span class="m">ℝ</span> <span class="m">∖</span> {0}. No es conexo: tiene una componente en el primer cuadrante y otra en el tercero.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E24"> Resuelto</label></li><li>Sea E = {(1/n, 1/m) : n, m <span class="m">∈</span> <span class="m">ℤ⁺</span>}. Halle E<span class="m">′</span> e Int E.<details class="ans"><summary>Ver respuesta</summary><p><b>E25</b> E<span class="m">′</span> = {(1/n, 0)} <span class="m">∪</span> {(0, 1/m)} <span class="m">∪</span> {(0, 0)}; Int E = <span class="m">∅</span>.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E25"> Resuelto</label></li><li>(Desafío) Demuestre que, para todo E <span class="m">⊂</span> <span class="m">ℝ²</span>, la frontera Fr E es un conjunto cerrado.<details class="ans"><summary>Ver respuesta</summary><p><b>E26</b> Fr E = Ē <span class="m">∩</span> cl(E<span class="m">ᶜ</span>) es intersección de dos cerrados; por el Teorema 1.4(d) es cerrado.</p></details><label class="done"><input type="checkbox" data-ex="s3-2-E26"> Resuelto</label></li></ol>
+<h2 id="s3-3">3.3 Respuestas de los ejercicios propuestos</h2>
+<div class="tw"><table><tr><th><b>N.º</b></th><th><b>Respuesta</b></th></tr><tr><td>A1</td><td>0, 3/2, <span class="m">−</span>2/3, 5/4, <span class="m">−</span>4/5. ínf A = <span class="m">−</span>1 (no es mínimo); sup A = máx A = 3/2. A<span class="m">′</span> = {<span class="m">−</span>1, 1}.</td></tr><tr><td>A2</td><td>(x <span class="m">−</span> 4)(x + 1) &lt; 0 <span class="m">⟹</span> B = (<span class="m">−</span>1, 4); ínf B = <span class="m">−</span>1, sup B = 4; sin mínimo ni máximo.</td></tr><tr><td>A3</td><td>Elevando al cuadrado: 3x<span class="m">²</span> <span class="m">−</span> 14x + 8 <span class="m">≥</span> 0 <span class="m">⟹</span> C.S. = (<span class="m">−∞</span>, 2/3] <span class="m">∪</span> [4, +<span class="m">∞</span>). No es acotado.</td></tr><tr><td>A4</td><td>sup B es cota superior de B <span class="m">⊃</span> A; luego es cota superior de A y sup A <span class="m">≤</span> sup B.</td></tr><tr><td>A5</td><td>Si t = ínf A, entonces ca <span class="m">≤</span> ct para todo a (c &lt; 0), y para <span class="m">ε</span> &gt; 0 existe a &lt; t + <span class="m">ε</span>/|c|, de donde ca &gt; ct <span class="m">−</span> <span class="m">ε</span>.</td></tr><tr><td>A6</td><td>0 es cota inferior y, dado <span class="m">ε</span> &gt; 0, existe n con 1/n &lt; <span class="m">ε</span> = 0 + <span class="m">ε</span> (Teorema 1.1).</td></tr><tr><td>B7</td><td>Sí (a<span class="m">ₙ</span> crece, b<span class="m">ₙ</span> decrece, longitud 2/n <span class="m">→</span> 0); <span class="m">⋂</span> I<span class="m">ₙ</span> = {1}.</td></tr><tr><td>B8</td><td>Los intervalos (0, 1/n) no son cerrados; el teorema exige intervalos cerrados y acotados.</td></tr><tr><td>B9</td><td>Los intervalos no son acotados; por la propiedad arquimediana ningún x está en todos.</td></tr><tr><td>B10</td><td>No es encajada: los intervalos crecen. <span class="m">⋃</span> I<span class="m">ₙ</span> = (0, 2) y <span class="m">⋂</span> I<span class="m">ₙ</span> = I<span class="m">₁</span> = [1/2, 1].</td></tr><tr><td>C11</td><td>A <span class="m">∩</span> B = (<span class="m">−</span>2, 1) <span class="m">∪</span> (3, 5);  A <span class="m">∖</span> B = [<span class="m">−</span>4, <span class="m">−</span>2] <span class="m">∪</span> [5, 6];  (A <span class="m">∪</span> B)<span class="m">ᶜ</span> = (<span class="m">−∞</span>, <span class="m">−</span>4) <span class="m">∪</span> (6, +<span class="m">∞</span>).</td></tr><tr><td>C12</td><td>C.S. = [<span class="m">−</span>3, 4]: puntos cuya suma de distancias a 3 y a <span class="m">−</span>2 es a lo más 7.</td></tr><tr><td>C13</td><td>Se requiere x &gt; 0; resolviendo x<span class="m">²</span> <span class="m">−</span> 3x <span class="m">−</span> 4 &lt; 0 y x<span class="m">²</span> + 3x <span class="m">−</span> 4 &gt; 0: C.S. = (1, 4).</td></tr><tr><td>C14</td><td>M = (<span class="m">−∞</span>, <span class="m">−</span>3) <span class="m">∪</span> (0, 1) <span class="m">∪</span> [3, 4]; no tiene ínfimo (no acotado inferiormente); sup M = máx M = 4.</td></tr><tr><td>D15</td><td>Int E = <span class="m">∅</span>; E<span class="m">′</span> = {0}; Fr E = Ē = E <span class="m">∪</span> {0}. No es abierto ni cerrado; todos sus puntos son aislados.</td></tr><tr><td>D16</td><td>Int E = <span class="m">∅</span>; Ext E = (<span class="m">−∞</span>, 0) <span class="m">∪</span> (1, +<span class="m">∞</span>); Fr E = E<span class="m">′</span> = [0, 1].</td></tr><tr><td>D17</td><td>Int E = (0, 1) <span class="m">∪</span> (3, 4); Fr E = {0, 1, 2, 3, 4}; E<span class="m">′</span> = [0, 1] <span class="m">∪</span> [3, 4]; 2 es aislado; Ē = [0, 1] <span class="m">∪</span> {2} <span class="m">∪</span> [3, 4]. Ni abierto ni cerrado; acotado.</td></tr><tr><td>D18</td><td>Si x <span class="m">∈</span> A <span class="m">∩</span> B, existen r<span class="m">₁</span>, r<span class="m">₂</span> con V(x, r<span class="m">ᵢ</span>) contenido en cada uno; sirve r = mín{r<span class="m">₁</span>, r<span class="m">₂</span>}. Ejemplo: <span class="m">⋂</span> (<span class="m">−</span>1/n, 1/n) = {0}.</td></tr><tr><td>D19</td><td>Si F = {x<span class="m">₁</span>, …, x<span class="m">ₖ</span>} y x es cualquier real, con r menor que las distancias positivas |x <span class="m">−</span> x<span class="m">ᵢ</span>| la vecindad V(x, r) no contiene puntos de F distintos de x. Así F<span class="m">′</span> = <span class="m">∅</span> <span class="m">⊂</span> F.</td></tr><tr><td>E20</td><td>Int A = {x<span class="m">²</span> + y<span class="m">²</span> &lt; 4, y &gt; 0}; Fr A = {x<span class="m">²</span> + y<span class="m">²</span> = 4, y <span class="m">≥</span> 0} <span class="m">∪</span> {[<span class="m">−</span>2, 2] × {0}}; A<span class="m">′</span> = {x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4, y <span class="m">≥</span> 0}. Ni abierto ni cerrado; acotado, no compacto.</td></tr><tr><td>E21</td><td>Es la bola de centro (0, 0) y radio 1 para d<span class="m">₁</span> (rombo); es abierto. Fr B = {|x| + |y| = 1}; B<span class="m">′</span> = {|x| + |y| <span class="m">≤</span> 1}.</td></tr><tr><td>E22</td><td>Cortes en (±1, 1). Dom C = [<span class="m">−</span>1, 1]; Ran C = [0, 2]; Int C = {x<span class="m">²</span> &lt; y &lt; 2 <span class="m">−</span> x<span class="m">²</span>}; Fr C = los dos arcos con |x| <span class="m">≤</span> 1. Es compacto.</td></tr><tr><td>E23</td><td>Sirve r = 1/2: si |x| &lt; 1/2 y 1/2 &lt; y &lt; 3/2, entonces x<span class="m">²</span> &lt; 1/4 &lt; y &lt; 3/2 &lt; 7/4 &lt; 2 <span class="m">−</span> x<span class="m">²</span>.</td></tr><tr><td>E24</td><td>Fr D = {xy = 1} (hipérbola); Dom D = Ran D = <span class="m">ℝ</span> <span class="m">∖</span> {0}. No es conexo: tiene una componente en el primer cuadrante y otra en el tercero.</td></tr><tr><td>E25</td><td>E<span class="m">′</span> = {(1/n, 0)} <span class="m">∪</span> {(0, 1/m)} <span class="m">∪</span> {(0, 0)}; Int E = <span class="m">∅</span>.</td></tr><tr><td>E26</td><td>Fr E = Ē <span class="m">∩</span> cl(E<span class="m">ᶜ</span>) es intersección de dos cerrados; por el Teorema 1.4(d) es cerrado.</td></tr></table></div>
+</section>
+
+<section class="cap" id="cap-4" data-title="Topología del plano (temas 24 y 25)" data-kick="Capítulo 4" data-grp="Parte II" hidden>
+<div class="part"><span class="kick">Parte Ii</span><div class="partt"><b> De la topología del plano a los espacios métricos (temas 24 a 31)</b></div></div>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">4</span><h1>Topología del plano (temas 24 y 25)</h1></header>
+<p>Este capítulo retoma, con un lenguaje más intuitivo, las ideas de las secciones 1.5 y 1.6. En el plano, «estar cerca» de un punto P significa estar dentro de un pequeño círculo alrededor de P. Ese círculo relleno se llama <b>disco</b> y funciona como una «lupa» que podemos hacer tan pequeña como queramos.</p>
+<h2 id="s4-1">4.1 Discos o vecindades</h2>
+<div class="tw"><table><tr><th><b>Nombre</b></th><th><b>Condición</b></th><th><b>¿Incluye el borde?</b></th><th><b>Dibujo</b></th></tr><tr><td>Disco abierto D(P, r)</td><td>d(Q, P) &lt; r</td><td>No</td><td>Circunferencia punteada</td></tr><tr><td>Disco cerrado D[P, r]</td><td>d(Q, P) <span class="m">≤</span> r</td><td>Sí</td><td>Circunferencia continua</td></tr><tr><td>Circunferencia</td><td>d(Q, P) = r</td><td>Solo el borde</td><td>Línea sin relleno</td></tr></table></div>
+<div class="call ej"><b class="lab">Ejemplo 4.1</b><p>El disco abierto de centro P = (1, 2) y radio 3 está formado por los (x, y) con (x <span class="m">−</span> 1)<span class="m">²</span> + (y <span class="m">−</span> 2)<span class="m">²</span> &lt; 9. El punto (1, 4) está dentro, porque 0 + 4 = 4 &lt; 9. El punto (4, 2) no está, porque 9 &lt; 9 es falso: está justo en el borde.</p></div>
+<div class="w" data-w="dist2"></div>
+<div class="w" data-w="video" data-ids="9"></div>
+<h2 id="s4-2">4.2 Punto frontera</h2>
+<p>Un punto P es <b>frontera</b> de un conjunto A si <b>todo</b> disco centrado en P, por pequeño que sea, contiene puntos de A y puntos que no son de A. La frontera de un disco de centro H y radio r es la circunferencia de centro H y radio r.</p>
+<ul><li>Un punto frontera <b>puede pertenecer o no</b> al conjunto: en el disco cerrado el borde pertenece; en el abierto, no. En ambos casos la frontera es la misma circunferencia.</li><li>La frontera de A es igual a la frontera de su complemento: el borde separa el «adentro» del «afuera».</li></ul>
+<div class="call ej"><b class="lab">Ejemplo 4.2</b><p>Sea A el cuadrado 0 <span class="m">≤</span> x <span class="m">≤</span> 2, 0 <span class="m">≤</span> y <span class="m">≤</span> 2. El punto (2, 1) es frontera: todo disco centrado en él tiene puntos con x &lt; 2 (en A) y con x &gt; 2 (fuera). El punto (1, 1) no es frontera: el disco de radio 0,5 queda dentro de A.</p></div>
+<div class="w" data-w="video" data-ids="11"></div>
+<h2 id="s4-3">4.3 Punto de acumulación y punto aislado</h2>
+<p>P es <b>de acumulación</b> de A si todo disco centrado en P contiene algún punto de A <b>distinto de P</b>: P puede aproximarse por puntos de A tanto como se desee. Si P pertenece a A pero tiene un disco a su alrededor sin otros puntos de A, se llama <b>punto aislado</b>.</p>
+<div class="call ej"><b class="lab">Ejemplo 4.3</b><p>A = {(1/n, 0) : n = 1, 2, 3, …}. Los puntos se amontonan cerca del origen, así que (0, 0) es de acumulación aunque <b>no pertenece</b> a A. Cada (1/n, 0) es aislado. Un conjunto finito no tiene puntos de acumulación.</p></div>
+<div class="w" data-w="video" data-ids="12"></div>
+<h2 id="s4-4">4.4 Puntos interiores, exteriores y adherentes</h2>
+<p>Con la «lupa» del disco, todo punto del plano cae en exactamente una de tres zonas respecto de A: dentro, fuera o en el borde. El interior, la frontera y el exterior forman una partición del plano (Figura 4).</p>
+<div class="tw"><table><tr><th><b>Tipo de punto P</b></th><th><b>Qué se exige</b></th><th><b>Metáfora</b></th><th><b>¿Pertenece a A?</b></th></tr><tr><td>Interior</td><td>Algún disco D(P, r) está dentro de A</td><td>En medio de la cancha</td><td>Siempre</td></tr><tr><td>Exterior</td><td>Algún disco D(P, r) está fuera de A</td><td>En la tribuna</td><td>Nunca</td></tr><tr><td>Frontera</td><td>Todo disco toca A y su exterior</td><td>Sobre la línea</td><td>A veces</td></tr><tr><td>Adherente</td><td>Todo disco toca A</td><td>En la cancha o sobre la línea</td><td>A veces</td></tr><tr><td>De acumulación</td><td>Todo disco toca A en otro punto</td><td>Siempre hay jugadores al lado</td><td>A veces</td></tr></table></div>
+<div class="w" data-w="lupa"></div>
+<p>Relaciones útiles: adherente = interior o frontera; la <b>clausura</b> Ā = A <span class="m">∪</span> Fr(A) es «el conjunto más su borde»; todo punto de A es adherente, pero no necesariamente de acumulación.</p>
+<div class="call ej"><b class="lab">Ejemplo 4.4</b><p>A = {x<span class="m">²</span> + y<span class="m">²</span> &lt; 4} <span class="m">∪</span> {(5, 0)}. Interior: x<span class="m">²</span> + y<span class="m">²</span> &lt; 4. Frontera: la circunferencia x<span class="m">²</span> + y<span class="m">²</span> = 4 y el punto (5, 0). Exterior: el resto, por ejemplo (3, 3). Clausura: {x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4} <span class="m">∪</span> {(5, 0)}. Puntos de acumulación: el disco cerrado x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 4; (5, 0) es aislado.</p></div>
+<div class="w" data-w="video" data-ids="10,13"></div>
+<p><b>Pasos para clasificar puntos (práctica calificada):</b> (1) dibuja el conjunto con línea continua si el borde pertenece (<span class="m">≤</span>, <span class="m">≥</span>) y punteada si no (&lt;, &gt;); (2) traza un disco pequeño alrededor del punto; (3) pregúntate si el disco queda todo dentro, todo fuera o toca ambos lados; (4) revisa los puntos sueltos: suelen ser aislados y frontera a la vez.</p>
+<div class="call err"><b class="lab">Error frecuente</b><p>Decir que un punto del borde «no es frontera porque no pertenece al conjunto». La frontera no depende de pertenecer, sino de que los discos toquen ambos lados. Tampoco es cierto que un punto de acumulación deba estar en el conjunto.</p></div>
+</section>
+
+<section class="cap" id="cap-5" data-title="Topología del espacio y superficies (temas 26 y 27)" data-kick="Capítulo 5" data-grp="Parte II" hidden>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">5</span><h1>Topología del espacio y superficies (temas 26 y 27)</h1></header>
+<h2 id="s5-1">5.1 Bolas y esferas en el espacio</h2>
+<p>Todo lo aprendido en el plano vale en el espacio <span class="m">ℝ³</span>: el disco se cambia por una <b>bola</b> y la circunferencia por una <b>esfera</b>. Una sandía es una bola cerrada y su cáscara es la esfera.</p>
+<div class="tw"><table><tr><th><b>En el plano (<span class="m">ℝ²</span>)</b></th><th><b>En el espacio (<span class="m">ℝ³</span>)</b></th></tr><tr><td>Punto (x, y)</td><td>Punto (x, y, z)</td></tr><tr><td>d = <span class="m">√</span>[(<span class="m">Δ</span>x)<span class="m">²</span> + (<span class="m">Δ</span>y)<span class="m">²</span>]</td><td>d = <span class="m">√</span>[(<span class="m">Δ</span>x)<span class="m">²</span> + (<span class="m">Δ</span>y)<span class="m">²</span> + (<span class="m">Δ</span>z)<span class="m">²</span>]</td></tr><tr><td>Disco abierto: d &lt; r</td><td>Bola abierta: d &lt; r (sin la cáscara)</td></tr><tr><td>Disco cerrado: d <span class="m">≤</span> r</td><td>Bola cerrada: d <span class="m">≤</span> r (con la cáscara)</td></tr><tr><td>Circunferencia: d = r</td><td>Esfera: d = r</td></tr></table></div>
+<div class="w" data-w="dist3"></div>
+<div class="w" data-w="video" data-ids="18"></div>
+<h2 id="s5-2">5.2 Puntos interiores, exteriores y conjuntos abiertos</h2>
+<p>P es <b>interior</b> a A si alguna bola B(P, r) está contenida en A; <b>exterior</b> si alguna bola está fuera de A; <b>frontera</b> si toda bola toca A y su complemento. A es <b>abierto</b> si todos sus puntos son interiores: desde cualquier punto puedes moverte un poquito en cualquier dirección sin salirte.</p>
+<ul><li>La bola x<span class="m">²</span> + y<span class="m">²</span> + z<span class="m">²</span> &lt; 1 y el semiespacio z &gt; 0 son abiertos.</li><li>El cubo 0 <span class="m">≤</span> x, y, z <span class="m">≤</span> 1 no es abierto: toda bola alrededor del vértice (0, 0, 0) tiene puntos con coordenadas negativas.</li><li>El plano z = 0 no es abierto: no contiene ninguna bola, así que su interior es vacío.</li><li><span class="m">∅</span> y <span class="m">ℝ³</span> son abiertos; la unión de abiertos es abierta; la intersección de una cantidad <b>finita</b> de abiertos es abierta (las bolas B(0, 1/n) se intersecan solo en el origen, que no es abierto).</li></ul>
+<p><b>Regla práctica.</b> Un conjunto descrito solo con desigualdades <b>estrictas</b> entre expresiones continuas (por ejemplo, polinomios) es abierto. Si aparece <span class="m">≤</span>, <span class="m">≥</span> o =, sospecha que no lo es.</p>
+<div class="w" data-w="quiz26"></div>
+<div class="w" data-w="video" data-ids="19"></div>
+<h2 id="s5-3">5.3 Superficies cerradas</h2>
+<p>Una <b>superficie</b> es un objeto que, visto muy de cerca, parece un pedazo de plano: una hormiga que camina sobre ella cree estar sobre una hoja plana. Es <b>cerrada</b> si es compacta y no tiene borde (Cisneros Molina, s. f.-b): la esfera, el toro (dona) y el toro con varios agujeros lo son; un disco, un cilindro sin tapas o un plano infinito, no. Las superficies cerradas orientables se distinguen por su número de agujeros, llamado <b>género</b>: la esfera tiene género 0, el toro género 1, y una superficie con n agujeros, género n (Cisneros Molina, s. f.-a).</p>
+<div class="w" data-w="quiz27"></div>
+<div class="w" data-w="video" data-ids="20"></div>
+<h2 id="s5-4">5.4 Superficies unilaterales: la banda de Möbius</h2>
+<p>Para construirla, se toma una tira de papel, se gira uno de sus extremos media vuelta (180°) y se pegan los extremos; sin el giro se obtiene un cilindro. El resultado tiene <b>una sola cara y un solo borde</b> (Universidad de Almería, s. f.): si se pinta por el centro sin levantar el plumón, se vuelve al inicio habiendo pintado «ambos lados».</p>
+<figure class="fg" data-n="18"><img src="fig/fig18.png" alt="Figura 18" width="1365" height="663"><figcaption><b>Figura 18.</b><i> Cilindro (dos caras, dos bordes) frente a banda de Möbius (una cara, un borde).</i></figcaption></figure>
+<ul><li>Cortada por la mitad, a lo largo, no da dos bandas sino una sola, el doble de larga y con dos caras.</li><li>Cortada a un tercio del borde, da dos piezas enlazadas: una banda de Möbius y un cilindro más largo (Universidad de Almería, s. f.).</li></ul>
+<div class="w" data-w="mobius"></div>
+<div class="w" data-w="video" data-ids="21"></div>
+<h2 id="s5-5">5.5 Orientación y botella de Klein</h2>
+<p>Una superficie es <b>orientable</b> si se puede elegir un sentido de giro compatible en toda ella. La banda de Möbius es <b>no orientable</b>: una flecha deslizada por toda la banda regresa invertida al punto de partida (Universidad de Almería, s. f.). La <b>botella de Klein</b>, descrita por Felix Klein en 1882, es una superficie cerrada y no orientable que no puede construirse en el espacio de tres dimensiones sin atravesarse a sí misma; por eso no tiene interior ni exterior.</p>
+<div class="w" data-w="video" data-ids="22"></div>
+<h2 id="s5-6">5.6 Característica de Euler</h2>
+<p>Si una superficie se divide en caras, aristas y vértices, el número <span class="m">χ</span> = V <span class="m">−</span> A + C no depende de la división elegida («Nudos y superficies», 2024). Un cubo es topológicamente una esfera: 8 <span class="m">−</span> 12 + 6 = 2; una pirámide de base cuadrada da 5 <span class="m">−</span> 8 + 5 = 2.</p>
+<div class="tw"><table><tr><th><b>Superficie</b></th><th><b>¿Cerrada?</b></th><th><b>Caras</b></th><th><b>¿Orientable?</b></th><th><b><span class="m">χ</span></b></th></tr><tr><td>Esfera</td><td>Sí</td><td>2</td><td>Sí</td><td>2</td></tr><tr><td>Toro (dona)</td><td>Sí</td><td>2</td><td>Sí</td><td>0</td></tr><tr><td>Toro de g agujeros</td><td>Sí</td><td>2</td><td>Sí</td><td>2 <span class="m">−</span> 2g</td></tr><tr><td>Cilindro sin tapas</td><td>No (2 bordes)</td><td>2</td><td>Sí</td><td>0</td></tr><tr><td>Banda de Möbius</td><td>No (1 borde)</td><td>1</td><td>No</td><td>0</td></tr><tr><td>Botella de Klein</td><td>Sí</td><td>1</td><td>No</td><td>0</td></tr></table></div>
+<p>El toro y la botella de Klein tienen <span class="m">χ</span> = 0 pero son distintos: uno es orientable y el otro no. Toda superficie cerrada orientable es una esfera o un toro con cierto número de agujeros (Cisneros Molina, s. f.-b).</p>
+<div class="w" data-w="euler"></div>
+<div class="w" data-w="video" data-ids="23"></div>
+</section>
+
+<section class="cap" id="cap-6" data-title="Espacios topológicos (temas 28 y 29)" data-kick="Capítulo 6" data-grp="Parte II" hidden>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">6</span><h1>Espacios topológicos (temas 28 y 29)</h1></header>
+<h2 id="s6-1">6.1 Definición de topología</h2>
+<p>Un <b>espacio topológico</b> permite hablar de cercanía sin medir: basta decir de antemano qué conjuntos se consideran «abiertos». Piensa en un colegio: sin medir metros, sabemos quiénes están «cerca» porque comparten aula, grado o turno.</p>
+<div class="call def"><b class="lab">Definición 6.1 (Topología)</b><p>Una topología T sobre un conjunto X es una colección de subconjuntos de X tal que: (1) <span class="m">∅</span> y X están en T; (2) la intersección de una cantidad finita de conjuntos de T está en T; (3) la unión de cualquier cantidad de conjuntos de T está en T. Los conjuntos de T se llaman <b>abiertos</b> y (X, T) es un <b>espacio topológico</b>.</p></div>
+<div class="tw"><table><tr><th><b>Topología</b></th><th><b>Abiertos</b></th><th><b>Interpretación</b></th></tr><tr><td>Trivial</td><td>Solo <span class="m">∅</span> y X</td><td>Todos «pegados»: no se distingue a nadie</td></tr><tr><td>Discreta</td><td>Todos los subconjuntos de X</td><td>Cada punto está «solo»</td></tr><tr><td>Usual en <span class="m">ℝ</span></td><td>Uniones de intervalos abiertos</td><td>La de los capítulos 1 a 5</td></tr></table></div>
+<div class="call ej"><b class="lab">Ejemplo 6.1</b><p>X = {a, b, c} y T = {<span class="m">∅</span>, {a}, {a, b}, X}. Contiene <span class="m">∅</span> y X; {a} <span class="m">∩</span> {a, b} = {a} <span class="m">∈</span> T; {a} <span class="m">∪</span> {a, b} = {a, b} <span class="m">∈</span> T. Es una topología. En cambio, en X = {1, 2, 3}, la colección {<span class="m">∅</span>, {1}, {2}, X} no lo es: {1} <span class="m">∪</span> {2} = {1, 2} no está en ella.</p></div>
+<div class="w" data-w="video" data-ids="24"></div>
+<h2 id="s6-2">6.2 Punto de acumulación en un espacio topológico</h2>
+<p>La definición es la de siempre, cambiando «disco» por «abierto»: x es de acumulación de S si todo abierto que contiene a x contiene algún punto de S distinto de x.</p>
+<div class="call ej"><b class="lab">Ejemplo 6.2 (sorprendente)</b><p>Con la topología del Ejemplo 6.1 y S = {a}: los abiertos que contienen a b son {a, b} y X, y ambos contienen a a; el único abierto que contiene a c es X. Por tanto b y c son de acumulación. En cambio, a no lo es, pues el abierto {a} no contiene otro punto de S. Resultado: S<span class="m">′</span> = {b, c}. Un conjunto de un solo punto con dos puntos de acumulación es imposible en el plano: la topología elegida decide qué significa «estar cerca».</p></div>
+<div class="w" data-w="topo"></div>
+<div class="w" data-w="video" data-ids="25"></div>
+<h2 id="s6-3">6.3 Conjuntos cerrados y clausura</h2>
+<p>Un conjunto es <b>cerrado</b> cuando su complemento es abierto; en el plano, cuando contiene todo su borde. Abierto y cerrado no son opuestos: [0, 1) no es ninguno de los dos, y <span class="m">ℝ</span> y <span class="m">∅</span> son ambos.</p>
+<div class="tw"><table><tr><th><b>Operación</b></th><th><b>Definición general</b></th><th><b>En palabras</b></th></tr><tr><td>Interior, Int A</td><td>Unión de los abiertos contenidos en A</td><td>El mayor abierto dentro de A</td></tr><tr><td>Clausura, Ā</td><td>Intersección de los cerrados que contienen a A</td><td>El menor cerrado que envuelve a A</td></tr><tr><td>Exterior, Ext A</td><td>Interior del complemento de A</td><td>Lo que está claramente fuera</td></tr><tr><td>Frontera, Fr A</td><td>Ā menos Int A</td><td>El borde</td></tr></table></div>
+<p><b>Analogía de la casa:</b> el interior son las habitaciones; la frontera, las paredes; el exterior, la calle; la clausura, la casa con sus paredes.</p>
+<div class="call ej"><b class="lab">Ejemplo 6.3</b><p>En el plano, A = {1 &lt; x <span class="m">≤</span> 3, 0 <span class="m">≤</span> y &lt; 2}: Int A es el rectángulo sin lados; Ā, el rectángulo con sus cuatro lados; Fr A, los cuatro lados; A no es abierto (contiene el lado x = 3) ni cerrado (le falta el lado x = 1).</p><p>En X = {a, b, c} con T = {<span class="m">∅</span>, {a}, {a, b}, X}, los cerrados son X, {b, c}, {c} y <span class="m">∅</span>. La clausura de {a} es X; Int {b, c} = <span class="m">∅</span>; Fr {b} = {b, c} <span class="m">∖</span> <span class="m">∅</span> = {b, c}.</p></div>
+<p><b>Comprobación útil:</b> siempre Int A <span class="m">⊂</span> A <span class="m">⊂</span> Ā y Ā = A <span class="m">∪</span> Fr A. Si un resultado las contradice, hay un error.</p>
+<div class="w" data-w="quiz29"></div>
+<div class="w" data-w="interval"></div>
+<div class="w" data-w="video" data-ids="26"></div>
+</section>
+
+<section class="cap" id="cap-7" data-title="Métricas y espacios métricos (temas 30 y 31)" data-kick="Capítulo 7" data-grp="Parte II" hidden>
+<header class="chead"><span class="kick">Capítulo</span><span class="num">7</span><h1>Métricas y espacios métricos (temas 30 y 31)</h1></header>
+<h2 id="s7-1">7.1 Métricas en el plano y esferas abiertas</h2>
+<p>Una <b>métrica</b> es una regla para medir distancias. La distancia que medimos con una regla (la euclidiana) no es la única: un taxista en una ciudad cuadriculada mide distinto que un pájaro que vuela en línea recta (UNAM, s. f.).</p>
+<div class="tw"><table><tr><th><b>Métrica</b></th><th><b>Fórmula</b></th><th><b>Quién la usa</b></th><th><b>De (0, 0) a (3, 4)</b></th></tr><tr><td>Euclidiana d<span class="m">₂</span></td><td><span class="m">√</span>[(<span class="m">Δ</span>x)<span class="m">²</span> + (<span class="m">Δ</span>y)<span class="m">²</span>]</td><td>El pájaro: línea recta</td><td>5</td></tr><tr><td>Del taxista d<span class="m">₁</span></td><td>|<span class="m">Δ</span>x| + |<span class="m">Δ</span>y|</td><td>El taxi: calles rectas</td><td>7</td></tr><tr><td>Del máximo d<span class="m">∞</span></td><td>máx{|<span class="m">Δ</span>x|, |<span class="m">Δ</span>y|}</td><td>El rey del ajedrez</td><td>4</td></tr><tr><td>Discreta</td><td>0 si P = Q; 1 si P <span class="m">≠</span> Q</td><td>«¿Mismo punto o no?»</td><td>1</td></tr></table></div>
+<p>La <b>esfera abierta</b> (bola abierta) es B(P, r) = {Q : d(P, Q) &lt; r}, y su forma depende de la métrica: un círculo con d<span class="m">₂</span>, un rombo con d<span class="m">₁</span> y un cuadrado con d<span class="m">∞</span> (Figura 3); con la métrica discreta es solo {P} si r <span class="m">≤</span> 1 y todo el espacio si r &gt; 1. Como el rombo cabe en el círculo y este en el cuadrado, d<span class="m">₁</span>, d<span class="m">₂</span> y d<span class="m">∞</span> producen los mismos abiertos.</p>
+<div class="w" data-w="balls"></div>
+<div class="w" data-w="video" data-ids="27,28"></div>
+<h2 id="s7-2">7.2 Distancia de un punto a un conjunto y entre conjuntos</h2>
+<p>d(P, A) = ínf {d(P, a) : a <span class="m">∈</span> A} y d(A, B) = ínf {d(a, b) : a <span class="m">∈</span> A, b <span class="m">∈</span> B}. Se usa el ínfimo porque el mínimo puede no alcanzarse; si A y B se cortan, su distancia es 0 («Mathematical Analysis, vol. II», 2023).</p>
+<ul><li>Del origen a la recta x + y = 2: |0 + 0 <span class="m">−</span> 2| / <span class="m">√</span>2 = <span class="m">√</span>2 <span class="m">≈</span> 1,41.</li><li>Del disco x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 1 al punto (3, 4): 5 <span class="m">−</span> 1 = 4.</li><li><b>¡Cuidado!</b> (0, 1) y (1, 2) son disjuntos, pero d = 0: se pueden tomar 0,999 y 1,001, tan cerca como se quiera. Distancia cero no significa que los conjuntos se toquen.</li></ul>
+<div class="w" data-w="video" data-ids="29"></div>
+<h2 id="s7-3">7.3 Espacios métricos: la métrica como extensión de la distancia euclidiana</h2>
+<div class="call def"><b class="lab">Definición 7.1 (Métrica y espacio métrico)</b><p>Una función d que asigna un número real a cada par x, y es una <b>métrica</b> si cumple: (1) <b>identidad</b>: d(x, y) = 0 si y solo si x = y; (2) <b>simetría</b>: d(x, y) = d(y, x); (3) <b>desigualdad triangular</b>: d(x, z) <span class="m">≤</span> d(x, y) + d(y, z) (UNAM, s. f.). De ellas se deduce que d <span class="m">≥</span> 0. El par (X, d) es un <b>espacio métrico</b>.</p></div>
+<p>La distancia euclidiana cumple las tres reglas. La definición de espacio métrico conserva <b>solo esas reglas</b> y olvida la fórmula; por eso todo lo demostrado con ellas (bolas, abiertos, frontera, convergencia) vale en cualquier espacio métrico. Además, todo espacio métrico es un espacio topológico: sus abiertos son las uniones de bolas abiertas.</p>
+<div class="tw"><table><tr><th><b>Concepto</b></th><th><b>Plano euclidiano</b></th><th><b>Espacio métrico (X, d)</b></th></tr><tr><td>Distancia</td><td><span class="m">√</span>[(<span class="m">Δ</span>x)<span class="m">²</span> + (<span class="m">Δ</span>y)<span class="m">²</span>]</td><td>Cualquier d que cumpla las 3 reglas</td></tr><tr><td>Vecindad</td><td>Disco abierto</td><td>Bola B(x, r) = {y : d(x, y) &lt; r}</td></tr><tr><td>Abierto</td><td>Todos sus puntos interiores</td><td>Ídem, con bolas de d</td></tr><tr><td>Convergencia</td><td>Los puntos se acercan</td><td>d(x<span class="m">ₙ</span>, x) se hace tan pequeña como se quiera</td></tr></table></div>
+<ul><li><b>Palabras (Hamming):</b> se cuenta en cuántas posiciones difieren dos palabras del mismo largo: d(«casa», «cosa») = 1. Se usa para detectar errores en mensajes digitales.</li><li><b>Números naturales:</b> d(m, n) = |m<span class="m">²</span> <span class="m">−</span> n<span class="m">²</span>| es una métrica en <span class="m">ℕ</span> (Universidad de Murcia, s. f.).</li><li><b>Contraejemplo:</b> d(x, y) = (x <span class="m">−</span> y)<span class="m">²</span> no es métrica: d(0, 2) = 4 &gt; d(0, 1) + d(1, 2) = 2. La desigualdad triangular es la que más falla y siempre debe probarse.</li></ul>
+<div class="w" data-w="hamming"></div>
+<div class="w" data-w="metcheck"></div>
+<div class="w" data-w="video" data-ids="30,31"></div>
+<h2 id="s7-4">7.4 Ejercicios de repaso de la Parte II</h2>
+<p class="prog" data-prog="s7-4"></p>
+<ol><li>¿El punto (3, 4) pertenece al disco abierto de centro (0, 0) y radio 5? ¿Y al cerrado?<details class="ans"><summary>Ver respuesta</summary><p><b>R1</b> Al abierto no (9 + 16 = 25 no es menor que 25); al cerrado sí: está en el borde.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R1"> Resuelto</label></li><li>Sea A = {x<span class="m">²</span> + y<span class="m">²</span> <span class="m">≤</span> 9} <span class="m">∪</span> {(6, 0)}. Clasifica los puntos (0, 0), (3, 0), (6, 0) y (5, 5).<details class="ans"><summary>Ver respuesta</summary><p><b>R2</b> (0, 0) interior; (3, 0) frontera y pertenece a A; (6, 0) aislado y frontera; (5, 5) exterior.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R2"> Resuelto</label></li><li>¿El conjunto {(x, y, z) : z <span class="m">≥</span> 0} es abierto en el espacio? ¿Es cerrado?<details class="ans"><summary>Ver respuesta</summary><p><b>R3</b> No es abierto (los puntos con z = 0 son frontera y pertenecen); sí es cerrado.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R3"> Resuelto</label></li><li>Construye una banda de Möbius y una banda con dos medias vueltas. ¿Cuántas caras y bordes tiene cada una?<details class="ans"><summary>Ver respuesta</summary><p><b>R4</b> Möbius: 1 cara y 1 borde. Con dos medias vueltas: 2 caras y 2 bordes.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R4"> Resuelto</label></li><li>Calcula V <span class="m">−</span> A + C para un prisma triangular.<details class="ans"><summary>Ver respuesta</summary><p><b>R5</b> V = 6, A = 9, C = 5: <span class="m">χ</span> = 2, como la esfera.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R5"> Resuelto</label></li><li>¿Es T = {<span class="m">∅</span>, {1}, {2, 3}, X} una topología sobre X = {1, 2, 3}?<details class="ans"><summary>Ver respuesta</summary><p><b>R6</b> Sí: {1} <span class="m">∪</span> {2, 3} = X y {1} <span class="m">∩</span> {2, 3} = <span class="m">∅</span> están en T.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R6"> Resuelto</label></li><li>Halla el interior, la clausura y la frontera de [2, 5) en la recta.<details class="ans"><summary>Ver respuesta</summary><p><b>R7</b> Int = (2, 5); clausura = [2, 5]; frontera = {2, 5}.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R7"> Resuelto</label></li><li>Calcula d<span class="m">₁</span>, d<span class="m">₂</span> y d<span class="m">∞</span> entre (1, 2) y (4, 6).<details class="ans"><summary>Ver respuesta</summary><p><b>R8</b> <span class="m">Δ</span>x = 3, <span class="m">Δ</span>y = 4: d<span class="m">₁</span> = 7, d<span class="m">₂</span> = 5, d<span class="m">∞</span> = 4.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R8"> Resuelto</label></li><li>Halla la distancia entre el origen y el conjunto A = {(x, y) : x <span class="m">≥</span> 3}.<details class="ans"><summary>Ver respuesta</summary><p><b>R9</b> El punto más cercano de A es (3, 0); la distancia es 3.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R9"> Resuelto</label></li><li>¿Es d(x, y) = 2|x <span class="m">−</span> y| una métrica en <span class="m">ℝ</span>?<details class="ans"><summary>Ver respuesta</summary><p><b>R10</b> Sí: duplicar una métrica conserva la identidad, la simetría y la desigualdad triangular.</p></details><label class="done"><input type="checkbox" data-ex="s7-4-R10"> Resuelto</label></li></ol>
+<div class="tw"><table><tr><th><b>N.º</b></th><th><b>Respuesta</b></th></tr><tr><td>1</td><td>Al abierto no (9 + 16 = 25 no es menor que 25); al cerrado sí: está en el borde.</td></tr><tr><td>2</td><td>(0, 0) interior; (3, 0) frontera y pertenece a A; (6, 0) aislado y frontera; (5, 5) exterior.</td></tr><tr><td>3</td><td>No es abierto (los puntos con z = 0 son frontera y pertenecen); sí es cerrado.</td></tr><tr><td>4</td><td>Möbius: 1 cara y 1 borde. Con dos medias vueltas: 2 caras y 2 bordes.</td></tr><tr><td>5</td><td>V = 6, A = 9, C = 5: <span class="m">χ</span> = 2, como la esfera.</td></tr><tr><td>6</td><td>Sí: {1} <span class="m">∪</span> {2, 3} = X y {1} <span class="m">∩</span> {2, 3} = <span class="m">∅</span> están en T.</td></tr><tr><td>7</td><td>Int = (2, 5); clausura = [2, 5]; frontera = {2, 5}.</td></tr><tr><td>8</td><td><span class="m">Δ</span>x = 3, <span class="m">Δ</span>y = 4: d<span class="m">₁</span> = 7, d<span class="m">₂</span> = 5, d<span class="m">∞</span> = 4.</td></tr><tr><td>9</td><td>El punto más cercano de A es (3, 0); la distancia es 3.</td></tr><tr><td>10</td><td>Sí: duplicar una métrica conserva la identidad, la simetría y la desigualdad triangular.</td></tr></table></div>
+</section>
+
+<section class="cap" id="glosario" data-title="Glosario" data-kick="Glosario" data-grp="Cierre" hidden>
+<header class="chead"><span class="kick">Libro</span><h1>Glosario</h1></header>
+<label for="gfilter" class="kick glossary-filter">Buscar un término</label><input class="filter" id="gfilter" type="search" placeholder="Por ejemplo: frontera">
+<div class="tw"><table><tr><th><b>Término</b></th><th><b>Significado sencillo</b></th><th><b>Secciones</b></th></tr><tr><td>Disco / bola abierta</td><td>Puntos a distancia menor que r de un centro</td><td>1.5, 4.1, 5.1, 7.1</td></tr><tr><td>Punto interior</td><td>Tiene un disco a su alrededor totalmente dentro del conjunto</td><td>1.6, 4.4, 5.2</td></tr><tr><td>Punto exterior</td><td>Tiene un disco a su alrededor totalmente fuera</td><td>1.6, 4.4</td></tr><tr><td>Punto frontera</td><td>Todo disco a su alrededor toca dentro y fuera</td><td>1.6, 4.2, 6.3</td></tr><tr><td>Punto adherente</td><td>Todo disco a su alrededor toca el conjunto</td><td>1.6, 4.4</td></tr><tr><td>Punto de acumulación</td><td>Todo disco toca el conjunto en otro punto</td><td>1.6, 4.3, 6.2</td></tr><tr><td>Punto aislado</td><td>Está en el conjunto, sin vecinos del conjunto</td><td>1.6, 4.3</td></tr><tr><td>Supremo / ínfimo</td><td>Menor cota superior / mayor cota inferior</td><td>1.2</td></tr><tr><td>Abierto</td><td>No contiene ningún punto de su borde</td><td>1.7, 5.2, 6.1</td></tr><tr><td>Cerrado</td><td>Contiene todo su borde; su complemento es abierto</td><td>1.7, 6.3</td></tr><tr><td>Compacto</td><td>En <span class="m">ℝⁿ</span>: cerrado y acotado</td><td>1.8</td></tr><tr><td>Clausura</td><td>El conjunto más su borde</td><td>1.6, 6.3</td></tr><tr><td>Superficie cerrada</td><td>Superficie acotada y sin borde (esfera, toro)</td><td>5.3</td></tr><tr><td>No orientable</td><td>Una flecha que la recorre vuelve invertida</td><td>5.5</td></tr><tr><td>Espacio topológico</td><td>Conjunto con una lista de «abiertos» que cumple 3 reglas</td><td>6.1</td></tr><tr><td>Métrica</td><td>Regla para medir distancias que cumple 3 propiedades</td><td>7.1, 7.3</td></tr></table></div>
+</section>
+
+<section class="cap" id="conclusiones" data-title="Conclusiones" data-kick="Conclusiones" data-grp="Cierre" hidden>
+<header class="chead"><span class="kick">Libro</span><h1>Conclusiones</h1></header>
+<ul><li>El axioma del supremo es el fundamento de la recta real: de él se deducen la existencia del ínfimo, la propiedad arquimediana, el teorema de los intervalos encajados y el de Bolzano–Weierstrass.</li><li>Un conjunto acotado siempre tiene supremo e ínfimo, pero no necesariamente máximo y mínimo; la diferencia está en si esos extremos pertenecen al conjunto.</li><li>La clasificación de puntos (interior, exterior, frontera, acumulación) depende solo de la noción de vecindad; por eso se traslada sin cambios de la recta al plano, al espacio y a cualquier espacio métrico.</li><li>Las superficies se distinguen por propiedades que no cambian al deformarlas: el número de bordes y caras, la orientabilidad y la característica de Euler.</li><li>Un espacio métrico conserva solo tres propiedades de la distancia euclidiana, y un espacio topológico prescinde incluso de la distancia: en ambos siguen teniendo sentido los abiertos, los cerrados, la frontera y los puntos de acumulación.</li></ul>
+</section>
+
+<section class="cap" id="bibliografia" data-title="Bibliografía" data-kick="Bibliografía" data-grp="Cierre" hidden>
+<header class="chead"><span class="kick">Libro</span><h1>Bibliografía</h1></header>
+<h3>Libros de texto</h3>
+<ul><li>Apostol, T. M. (1976). Análisis matemático (2.ª ed.). Barcelona: Reverté.</li><li>Bartle, R. G. y Sherbert, D. R. (2011). Introduction to Real Analysis (4.ª ed.). Nueva York: John Wiley &amp; Sons.</li><li>Espinoza Ramos, E. (2012). Análisis matemático I. Lima: Editorial Servicios Gráficos J.J.</li><li>Lima, E. L. (1997). Análisis real, vol. 1. Lima: IMCA.</li><li>Rudin, W. (1980). Principios de análisis matemático (3.ª ed.). México: McGraw-Hill.</li><li>Venero Baldeón, A. (2012). Análisis matemático I. Lima: Ediciones Gemar.</li></ul>
+<h3>Fuentes académicas en línea</h3>
+<ul><li>Cisneros Molina, J. L. (s. f.-a). La topología no es como la pintan. Instituto de Matemáticas, UNAM. <a href="https://www.matcuer.unam.mx/paginas/jlcm/Divulgacion/topologia-final.pdf" target="_blank" rel="noopener">https://www.matcuer.unam.mx/paginas/jlcm/Divulgacion/topologia-final.pdf</a></li><li>Cisneros Molina, J. L. (s. f.-b). El toro y la esfera [notas]. Instituto de Matemáticas, UNAM. <a href="https://www.matcuer.unam.mx/paginas/jlcm/Notas/toroyesfera.pdf" target="_blank" rel="noopener">https://www.matcuer.unam.mx/paginas/jlcm/Notas/toroyesfera.pdf</a></li><li>«Mathematical Analysis, vol. II» (2023). arXiv:2312.17402. <a href="https://arxiv.org/pdf/2312.17402" target="_blank" rel="noopener">https://arxiv.org/pdf/2312.17402</a></li><li>«Nudos y superficies» (2024). arXiv:2412.20945. <a href="https://arxiv.org/pdf/2412.20945" target="_blank" rel="noopener">https://arxiv.org/pdf/2412.20945</a></li><li>UNAM (s. f.). Espacios métricos. Facultad de Ciencias, UNAM. <a href="https://papirhos.matem.unam.mx/tul/P_T_02/2.html" target="_blank" rel="noopener">https://papirhos.matem.unam.mx/tul/P_T_02/2.html</a></li><li>Universidad de Almería (s. f.). Actividad 6: la banda de Möbius (IMAGINARY). <a href="https://w3.ual.es/eventos/imaginary/actividad-6-la-banda-de.pdf" target="_blank" rel="noopener">https://w3.ual.es/eventos/imaginary/actividad-6-la-banda-de.pdf</a></li><li>Universidad de Murcia (s. f.). Espacios métricos: ejercicios y problemas, cap. 1 (OCW). <a href="https://um.es/documents/4874468/11036378/prob-cap-1.pdf/c70dd4a9-fd74-4386-a57e-f410a0a76f9c" target="_blank" rel="noopener">https://um.es/documents/4874468/11036378/prob-cap-1.pdf/c70dd4a9-fd74-4386-a57e-f410a0a76f9c</a></li><li>University of Waterloo (s. f.). What is Topology? <a href="https://uwaterloo.ca/pure-mathematics/about-pure-math/what-is-pure-math/what-is-topology" target="_blank" rel="noopener">https://uwaterloo.ca/pure-mathematics/about-pure-math/what-is-pure-math/what-is-topology</a></li></ul>
+</section>
+  </div>
+  <div class="deco" id="deco"></div>
+  <button class="edge pv" id="edgePv" aria-label="Página anterior">‹</button>
+  <button class="edge nx" id="edgeNx" aria-label="Página siguiente">›</button>
+  <button class="cover" id="cover" aria-label="Abrir el libro">
+    <div class="face front">
+      <span class="ck">Universidad Nacional del Centro del Perú</span>
+      <div class="mid"><h2>Topología</h2><div class="rule"></div><p class="cs">en la recta, el plano y los espacios métricos</p></div>
+      <div class="cb">Huancayo · 2026</div>
+    </div>
+    <div class="face back"></div>
+  </button>
+</div>
+<div class="pbar" aria-hidden="true"><i id="pbar"></i></div>
+<div class="ctrls">
+<div class="ctrl">
+  <button class="btn" id="prev">← Anterior</button>
+  <span class="where" id="where" aria-live="polite"></span>
+  <button class="btn" id="next">Siguiente →</button>
+</div>
+<div class="ctrl">
+  <button class="btn" id="toContents">Contenido</button>
+  <button class="btn" id="toCover">Cubierta</button>
+</div>
+</div>
+</div>
+
+<script>
+
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=n=>{const s=String(+(+n).toFixed(3));return s.replace('.',',').replace('-','−')};
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const yn=b=>b?'<span class="yes">Sí</span>':'<span class="no">No</span>';
+let uid=0;
+
+/* ---------- el libro: páginas, numeración y volteo de hoja ---------- */
+const caps=$$('.cap'), book=$('#book'), coverEl=$('#cover');
+let cur=0,pg=0,closed=true,busy=false,N=2,P=520,H=740,pad=40,padt=54,padb=50,Hin=636,Cw=440;
+let pc=[],pcPad=[],base=[],total=0;
+const flows=caps.map(c=>{
+  const flow=document.createElement('div'); flow.className='flow'; flow.lang='es';
+  while(c.firstChild) flow.appendChild(c.firstChild);
+  const clip=document.createElement('div'); clip.className='clip'; clip.appendChild(flow); c.appendChild(clip);
+  return flow;
+});
+const idOf=i=>caps[i].id;
+
+function metrics(){
+  const vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  const short=vh<620;
+  H=short?Math.max(300,vh-78):Math.max(480,Math.min(840,vh-106));
+  document.getElementById('stage').classList.toggle('short',short);
+  N=2; P=Math.min(540,Math.floor((vw-40)/2),Math.floor(H/(short?1.0:1.3)));
+  if(vw<860||P<300){ N=1; P=Math.min(560,vw-24,Math.floor(H/(short?0.8:1.1))); }
+  pad=Math.round(Math.max(22,Math.min(44,P*0.085))); padt=pad+14; padb=pad+10;
+  Cw=P-2*pad; Hin=H-padt-padb;
+  const s=book.style;
+  s.setProperty('--N',N); s.setProperty('--P',P+'px'); s.setProperty('--H',H+'px'); s.setProperty('--pad',pad+'px');
+  s.setProperty('--padt',padt+'px'); s.setProperty('--padb',padb+'px'); s.setProperty('--C',Cw+'px'); s.setProperty('--Hin',Hin+'px');
+  s.setProperty('--fs',(P<400?16:17.5)+'px'); s.setProperty('--shift',(N===2?-P/2:0)+'px');
+  s.setProperty('--vh',Math.max(150,Math.min(620,Hin-(short?96:132)))+'px');
+  book.dataset.n=N;
+}
+let SEC={};
+function measure(){
+  const keep=caps.map(c=>c.hidden); SEC={};
+  pc=caps.map((c,i)=>{
+    c.hidden=false; const fl=flows[i], t=fl.style.transform; fl.style.transform='none';
+    const L=fl.getBoundingClientRect().left; let r=0;
+    for(const ch of fl.children){const b=ch.getBoundingClientRect(); if(b.width||b.height) r=Math.max(r,b.right-L);}
+    $$('h2[id]',fl).forEach(h=>{ SEC[h.id]={c:i,idx:Math.floor((h.getBoundingClientRect().left-L+2)/P)}; });
+    fl.style.transform=t; c.hidden=keep[i];
+    return Math.max(1,Math.ceil((r-1)/P));
+  });
+  pcPad=pc.map(n=>N===2&&n%2?n+1:n);
+  base=[]; let acc=0; pcPad.forEach((n,i)=>{base[i]=acc;acc+=n}); total=acc;
+}
+const folio=(ci,idx)=>base[ci]+idx+(N===2?2:1);
+function decoFor(ci,idx,s){
+  const c=caps[ci]; if(c.dataset.nodeco||idx>=pc[ci]) return '';
+  return '<span class="hd '+s+'">'+(s==='l'&&N===2?'Topología':c.dataset.title)+'</span><span class="fo '+s+'">'+folio(ci,idx)+'</span>';
+}
+function deco(){
+  const sides=N===2?[['l',pg],['r',pg+1]]:[['r',pg]];
+  $('#deco').innerHTML=sides.map(s=>decoFor(cur,s[1],s[0])).join('');
+}
+function ui(){
+  const last=cur===caps.length-1&&pg+N>=pcPad[cur];
+  $('#prev').disabled=false; $('#next').disabled=closed||last;
+  $('#prev').textContent=closed?'← Anterior':(cur===0&&pg===0?'← Cerrar':'← Anterior');
+  $('#prev').disabled=closed;
+  $('#edgeNx').disabled=last;
+  let w='Cubierta';
+  if(!closed){
+    const a=pg, b=pg+N-1, c=caps[cur];
+    if(c.dataset.nodeco) w=cur===0&&pg===0?'Portada e índice':'Portada';
+    else{ const x=folio(cur,a), y=b<pc[cur]?folio(cur,b):null; w='Págs. '+(N===2&&y?x+'–'+y:x)+' · '+c.dataset.kick; }
+  }
+  $('#where').textContent=w;
+  $('#pbar').style.width=closed?'0%':(((base[cur]+pg+N)/total)*100)+'%';
+  $$('#contents .cp').forEach(s=>{ if(s.dataset.sec){ const q=SEC[s.dataset.sec]; s.textContent=q?folio(q.c,q.idx):''; } else s.textContent=folio(+s.dataset.i,0); });
+}
+function apply(){
+  $$('video').forEach(v=>{try{v.pause()}catch(e){}});
+  caps.forEach((c,j)=>{c.hidden=j!==cur});
+  flows.forEach((f,j)=>{f.style.transform=j===cur?'translateX('+(-pg*P)+'px)':''});
+  deco(); ui();
+  ls.set('topo-pos',idOf(cur)+':'+pg);
+  if(!closed&&location.hash.slice(1)!==idOf(cur)){ try{location.replace('#'+idOf(cur))}catch(e){} }
+}
+function relayout(){
+  const frac=pcPad[cur]?pg/pcPad[cur]:0;
+  metrics(); measure();
+  pg=Math.max(0,Math.min(pcPad[cur]-N,Math.floor(frac*pcPad[cur]/N)*N));
+  apply();
+}
+
+/* instantáneas de página para animar el volteo */
+function pageSnap(ci,idx,s){
+  const d=document.createElement('div'); d.className='pgsnap s'+s; d.setAttribute('aria-hidden','true'); d.inert=true;
+  if(idx<pc[ci]){
+    const win=document.createElement('div'); win.className='pgwin';
+    const fl=flows[ci].cloneNode(true);
+    fl.style.cssText='width:'+(N*P-2*pad)+'px;height:'+Hin+'px;transform:translateX('+(-idx*P)+'px)';
+    $$('video',fl).forEach(v=>{v.removeAttribute('src');v.removeAttribute('controls');v.removeAttribute('id')});
+    win.appendChild(fl); d.appendChild(win);
+    d.insertAdjacentHTML('beforeend',decoFor(ci,idx,s));
+  }
+  return d;
+}
+function moveTo(c,p,dir){
+  if(busy||(c===cur&&p===pg)) return;
+  const oc=cur,op=pg, anim=!reduce&&!closed; let sn=null;
+  if(anim){
+    if(N===2) sn=dir>0?{under:pageSnap(oc,op,'l'),front:pageSnap(oc,op+1,'r'),back:pageSnap(c,p,'l')}
+                      :{under:pageSnap(oc,op+1,'r'),front:pageSnap(oc,op,'l'),back:pageSnap(c,p+1,'r')};
+    else sn=dir>0?{under:null,front:pageSnap(oc,op,'r')}:{under:pageSnap(oc,op,'r'),front:pageSnap(c,p,'r')};
+  }
+  cur=c; pg=p; apply();
+  if(!sn) return;
+  busy=true;
+  const nodes=[], leaf=document.createElement('div'); leaf.className='leaf'; leaf.style.width=P+'px'; leaf.style.height=H+'px';
+  if(sn.under){ sn.under.classList.add('ov'); sn.under.style.left=(N===2&&dir<0?P:0)+'px'; book.appendChild(sn.under); nodes.push(sn.under); }
+  sn.front.classList.add('face'); leaf.appendChild(sn.front);
+  if(sn.back){ sn.back.classList.add('face','back'); leaf.appendChild(sn.back); }
+  $$('.face',leaf).forEach(f=>f.insertAdjacentHTML('beforeend','<i class="shade"></i>'));
+  let from,to;
+  if(N===2){ leaf.style.left=(dir>0?P:0)+'px'; leaf.style.transformOrigin=dir>0?'left center':'right center'; from='rotateY(0deg)'; to=dir>0?'rotateY(-180deg)':'rotateY(180deg)'; }
+  else { leaf.style.left='0px'; leaf.style.transformOrigin='left center'; from=dir>0?'rotateY(0deg)':'rotateY(-110deg)'; to=dir>0?'rotateY(-110deg)':'rotateY(0deg)'; }
+  leaf.style.transform=from; book.appendChild(leaf); nodes.push(leaf);
+  leaf.getBoundingClientRect();
+  leaf.classList.add('run'); leaf.style.transition='transform .85s cubic-bezier(.45,.05,.25,1)'; leaf.style.transform=to;
+  setTimeout(()=>{nodes.forEach(n=>n.remove());busy=false},900);
+}
+function turn(dir){
+  if(closed||busy) return;
+  let c=cur,p=pg;
+  if(dir>0){ if(p+N<pcPad[c]) p+=N; else if(c+1<caps.length){c++;p=0} else return; }
+  else { if(p-N>=0) p-=N; else if(c>0){c--;p=pcPad[c]-N} else { closeBook(); return; } }
+  moveTo(c,p,dir);
+}
+function openBook(c,p){
+  if(!closed||busy) return;
+  if(c!==undefined){cur=c;pg=p;}
+  closed=false; apply();
+  book.classList.remove('closed'); coverEl.classList.add('open');
+  setTimeout(()=>coverEl.classList.add('gone'),950);
+}
+function closeBook(){
+  if(closed) return;
+  closed=true; apply(); book.classList.add('closed'); coverEl.classList.remove('gone'); coverEl.classList.remove('open');
+}
+function go(id,page){
+  const i=caps.findIndex(c=>c.id===id); if(i<0) return;
+  let p=page||0; p=Math.min(pcPad[i]-N,Math.floor(p/N)*N);
+  if(closed){ openBook(i,Math.max(0,p)); return; }
+  const dir=i>cur||(i===cur&&p>pg)?1:-1; moveTo(i,Math.max(0,p),dir);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-go]'); if(!a) return;
+  e.preventDefault();
+  if(a.dataset.sec){ const q=SEC[a.dataset.sec]; if(q) go(idOf(q.c),q.idx); return; }
+  go(a.getAttribute('href').slice(1));
+});
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(id&&id!==idOf(cur)) go(id); });
+coverEl.onclick=()=>openBook(0,0);
+$('#prev').onclick=()=>turn(-1); $('#next').onclick=()=>turn(1);
+$('#edgePv').onclick=()=>turn(-1); $('#edgeNx').onclick=()=>turn(1);
+$('#toContents').onclick=()=>go('portada',N===2?0:1);
+$('#toCover').onclick=()=>closeBook();
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  const t=e.target; if(t.matches&&t.matches('input,select,textarea,svg,canvas,video,[role="application"]')) return;
+  if(closed){ if(e.key==='Enter'||e.key===' '){ if(t===document.body){e.preventDefault();openBook(0,0)} } return; }
+  if(e.key==='ArrowRight'||e.key==='PageDown') turn(1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') turn(-1);
+});
+/* deslizar con el dedo sobre el texto */
+(function(){
+  let s=null; const host=$('#capsHost');
+  host.addEventListener('pointerdown',e=>{ s=e.target.closest('button,a,input,select,svg,canvas,video,summary,.fig,.tw')?null:[e.clientX,e.clientY]; });
+  host.addEventListener('pointerup',e=>{ if(!s) return; const dx=e.clientX-s[0],dy=e.clientY-s[1]; s=null;
+    if(Math.abs(dx)>60&&Math.abs(dy)<45) turn(dx<0?1:-1); });
+})();
+/* si una figura cambia de alto (por ejemplo al responder), recalcular el número de páginas */
+let soft=0; function softMeasure(){clearTimeout(soft);soft=setTimeout(()=>{ if(busy||closed) return; const keep=pc.join(); measure(); if(pc.join()!==keep){ pg=Math.min(pg,pcPad[cur]-N); apply(); } else ui(); },260)}
+book.addEventListener('click',softMeasure);
+let rz=0; window.addEventListener('orientationchange',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!busy)relayout()},300)});
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{ if(!busy) relayout(); },180)});
+
+const GRP={'Preliminares':'Preliminares','Parte I':'Parte I · Topología en la recta y el plano','Parte II':'Parte II · De la topología del plano a los espacios métricos','Cierre':'Cierre'};
+function buildContents(){
+  let html='',grp='';
+  caps.forEach((c,i)=>{
+    if(i===0) return;
+    if(c.dataset.grp!==grp){ grp=c.dataset.grp; html+='<div class="cgrp">'+(GRP[grp]||grp)+'</div>'; }
+    html+='<a href="#'+c.id+'" data-go class="chap">'+(c.dataset.kick!==c.dataset.title?'<span class="ck">'+c.dataset.kick+'</span>':'')+'<span class="ct">'+c.dataset.title+'</span><span class="cv" data-c="'+c.id+'"></span><i class="dots"></i><span class="cp" data-i="'+i+'"></span></a>';
+    $$('h2[id]',flows[i]).forEach(h=>{ html+='<a href="#'+c.id+'" data-go data-sec="'+h.id+'" class="sub"><span class="ct">'+h.textContent+'</span><i class="dots"></i><span class="cp" data-sec="'+h.id+'"></span></a>'; });
+  });
+  $('#contents').innerHTML=html;
+}
+
+/* ---------- utilidades de figura ---------- */
+const fig=(title,body,extra)=>'<div class="fig"><div class="figh"><span>'+title+'</span><em>'+(extra||'Prueba tú')+'</em></div>'+body+'</div>';
+const WIDGETS={};
+
+/* ---------- distancia a un disco / bola ---------- */
+function distWidget(el,dim){
+  const id='d'+(++uid), c=dim===2?[1,2]:[0,0,0], q=dim===2?[4,2]:[0.6,0.6,0.5], r=dim===2?3:1;
+  const names=['x','y','z'].slice(0,dim);
+  const inp=(p,arr)=>names.map((n,i)=>'<label>'+p+' '+n+'<input id="'+id+p+i+'" type="number" step="0.1" value="'+arr[i]+'"></label>').join('');
+  el.innerHTML=fig(dim===2?'¿Está Q en el disco?':'¿Está Q en la bola?',
+    '<div class="figb"><div class="inp">'+inp('P',c)+'<label>radio r<input id="'+id+'r" type="number" step="0.1" min="0" value="'+r+'"></label>'+inp('Q',q)+'</div></div><div class="out" id="'+id+'o" aria-live="polite"></div>');
+  const g=k=>parseFloat($('#'+id+k).value);
+  function upd(){
+    let s=0,expr=[];
+    for(let i=0;i<dim;i++){const dq=g('Q'+i)-g('P'+i);s+=dq*dq;expr.push(fmt(dq*dq))}
+    const rr=g('r'), d=Math.sqrt(s), eps=1e-9, o=Math.abs(s-rr*rr)<eps, inside=s<rr*rr-eps;
+    const word=dim===2?['disco','circunferencia']:['bola','esfera'];
+    $('#'+id+'o').innerHTML='<p>d(Q, P) = √('+expr.join(' + ')+') = <b>'+fmt(d)+'</b>, y r = '+fmt(rr)+'.</p><div class="rows">'+
+      '<div><b>'+word[0]+' abierto/a (d &lt; r)</b>'+yn(inside)+'</div>'+
+      '<div><b>'+word[0]+' cerrado/a (d ≤ r)</b>'+yn(inside||o)+'</div>'+
+      '<div><b>'+word[1]+' (d = r)</b>'+yn(o)+'</div></div>';
+  }
+  $$('input',el).forEach(i=>i.addEventListener('input',upd)); upd();
+}
+WIDGETS.dist2=el=>distWidget(el,2); WIDGETS.dist3=el=>distWidget(el,3);
+
+/* ---------- la lupa del plano ---------- */
+const segd=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay;let u=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy);u=Math.max(0,Math.min(1,u));return Math.hypot(px-ax-u*dx,py-ay-u*dy)};
+function rectKind(x,y,x0,x1,y0,y1,inc,t){
+  const ds=[segd(x,y,x0,y0,x0,y1),segd(x,y,x1,y0,x1,y1),segd(x,y,x0,y0,x1,y0),segd(x,y,x0,y1,x1,y1)];
+  const m=Math.min(...ds);
+  if(m<t) return {cls:'fr',inA:inc[ds.indexOf(m)],acc:true,iso:false};
+  if(x>x0&&x<x1&&y>y0&&y<y1) return {cls:'int',inA:true,acc:true,iso:false};
+  return {cls:'ext',inA:false,acc:false,iso:false};
+}
+const rectHas=(x,y,x0,x1,y0,y1)=>x>x0&&x<x1&&y>y0&&y<y1;
+const seqPts=()=>{const a=[];for(let n=1;n<=300;n++)a.push([1/n,0]);return a};
+const LSETS=[
+ {name:'Disco abierto y un punto suelto',desc:'A = {x² + y² < 4} ∪ {(5, 0)}',view:[-3,7,-3,3],grid:1,
+  has:(x,y)=>x*x+y*y<4, specials:()=>[[5,0]],
+  kind:(x,y,t)=>{const d=Math.hypot(x,y);
+    if(Math.hypot(x-5,y)<t*1.5) return {cls:'fr',inA:true,acc:false,iso:true,snap:[5,0]};
+    if(Math.abs(d-2)<t) return {cls:'fr',inA:false,acc:true,iso:false};
+    if(d<2) return {cls:'int',inA:true,acc:true,iso:false};
+    return {cls:'ext',inA:false,acc:false,iso:false};},
+  draw:(X,Y,S)=>'<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="'+2*S+'" fill="var(--ink-soft)" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 6"/><circle cx="'+X(5)+'" cy="'+Y(5*0)+'" r="5" fill="var(--ink)"/>',
+  tests:[['Interior (1, 1)',1,1],['Borde (2, 0)',2,0],['Exterior (3, 3)',3,3],['Punto suelto (5, 0)',5,0]]},
+ {name:'Cuadrado cerrado',desc:'A = {0 ≤ x ≤ 2, 0 ≤ y ≤ 2}',view:[-3,7,-3,3],grid:1,
+  has:(x,y)=>rectHas(x,y,0,2,0,2), specials:()=>[],
+  kind:(x,y,t)=>rectKind(x,y,0,2,0,2,[1,1,1,1],t),
+  draw:(X,Y,S)=>'<rect x="'+X(0)+'" y="'+Y(2)+'" width="'+2*S+'" height="'+2*S+'" fill="var(--ink-soft)" stroke="var(--ink)" stroke-width="3"/>',
+  tests:[['Interior (1, 1)',1,1],['Borde (2, 1)',2,1],['Esquina (2, 2)',2,2],['Exterior (3, 1)',3,1]]},
+ {name:'Sucesión (1/n, 0)',desc:'A = {(1, 0), (1/2, 0), (1/3, 0), …}',view:[-0.25,1.25,-0.45,0.45],grid:0.25,
+  has:()=>false, specials:seqPts,
+  kind:(x,y,t)=>{
+    if(x<0.115&&x>-t&&Math.abs(y)<t) return {cls:'fr',inA:false,acc:true,iso:false,snap:[0,0]};
+    const n=Math.round(1/Math.max(x,1e-6));
+    if(n>=1&&n<=8&&Math.hypot(x-1/n,y)<t) return {cls:'fr',inA:true,acc:false,iso:true,snap:[1/n,0]};
+    return {cls:'ext',inA:false,acc:false,iso:false};},
+  draw:(X,Y,S)=>{let s='';for(let n=1;n<=60;n++){s+='<circle cx="'+X(1/n)+'" cy="'+Y(0)+'" r="'+(n<=8?5:2.4)+'" fill="var(--ink)"/>'}
+    return s+'<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>'},
+  tests:[['Punto (1, 0)',1,0],['Punto (1/2, 0)',0.5,0],['Origen (0, 0)',0,0],['Vacío (0,7; 0,2)',0.7,0.2]]},
+ {name:'Rectángulo con lados que faltan',desc:'A = {1 < x ≤ 3, 0 ≤ y < 2}',view:[-2,8,-2,4],grid:1,
+  has:(x,y)=>rectHas(x,y,1,3,0,2), specials:()=>[],
+  kind:(x,y,t)=>rectKind(x,y,1,3,0,2,[0,1,1,0],t),
+  draw:(X,Y,S)=>{const x0=X(1),x1=X(3),y0=Y(2),y1=Y(0);
+    const L=(a,b,c,d,ok)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="var(--ink)" stroke-width="3"'+(ok?'':' stroke-dasharray="7 6"')+'/>';
+    return '<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="var(--ink-soft)"/>'+L(x0,y0,x0,y1,0)+L(x1,y0,x1,y1,1)+L(x0,y1,x1,y1,1)+L(x0,y0,x1,y0,0)},
+  tests:[['Interior (2, 1)',2,1],['Lado x = 3 (3, 1)',3,1],['Lado x = 1 (1, 1)',1,1],['Exterior (4, 1)',4,1]]}
+];
+WIDGETS.lupa=el=>{
+  const id='l'+(++uid), W=700,H=420; let si=0, P=[1,1], rel=1;
+  el.innerHTML=fig('La lupa sobre un conjunto',
+   '<div class="ctl"><label for="'+id+'s">Conjunto</label><select id="'+id+'s">'+LSETS.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('')+'</select></div>'+
+   '<svg id="'+id+'v" viewBox="0 0 '+W+' '+H+'" tabindex="0" role="application" aria-label="Plano con un conjunto. Arrastra el punto o usa las flechas del teclado."></svg>'+
+   '<div class="ctl"><label for="'+id+'r">Radio de la lupa</label><input id="'+id+'r" type="range" min="0.3" max="3" step="0.05" value="1"><span class="chips" id="'+id+'t"></span></div>'+
+   '<div class="out" id="'+id+'o" aria-live="polite"></div>','Arrastra el punto');
+  const svg=$('#'+id+'v'), sel=$('#'+id+'s'), rng=$('#'+id+'r');
+  function geo(){const s=LSETS[si],[x0,x1,y0,y1]=s.view,w=x1-x0;return {s,x0,x1,y0,y1,w,S:W/w,t:w*0.012,
+    X:x=>(x-x0)/w*W, Y:y=>H-(y-y0)/(y1-y0)*H}}
+  function render(){
+    const g=geo(),{s,X,Y,S}=g; let k=s.kind(P[0],P[1],g.t); if(k.snap) P=k.snap.slice();
+    const r=rel*g.w/10; let grid='';
+    for(let x=Math.ceil(g.x0/s.grid)*s.grid;x<=g.x1+1e-9;x+=s.grid) grid+='<line x1="'+X(x)+'" y1="0" x2="'+X(x)+'" y2="'+H+'" stroke="var(--grid)"/>';
+    for(let y=Math.ceil(g.y0/s.grid)*s.grid;y<=g.y1+1e-9;y+=s.grid) grid+='<line x1="0" y1="'+Y(y)+'" x2="'+W+'" y2="'+Y(y)+'" stroke="var(--grid)"/>';
+    grid+='<line x1="0" y1="'+Y(0)+'" x2="'+W+'" y2="'+Y(0)+'" stroke="var(--mute)" stroke-width="1.2"/><line x1="'+X(0)+'" y1="0" x2="'+X(0)+'" y2="'+H+'" stroke="var(--mute)" stroke-width="1.2"/>';
+    const col=k.iso?'var(--c-iso)':'var(--c-'+k.cls+')';
+    svg.innerHTML=grid+s.draw(X,Y,S)+
+      '<circle cx="'+X(P[0])+'" cy="'+Y(P[1])+'" r="'+r*S+'" fill="'+col+'" fill-opacity=".1" stroke="'+col+'" stroke-width="2.5" stroke-dasharray="6 5"/>'+
+      '<circle cx="'+X(P[0])+'" cy="'+Y(P[1])+'" r="7" fill="'+col+'" stroke="var(--paper)" stroke-width="2"/>'+
+      '<text x="'+(X(P[0])+12)+'" y="'+(Y(P[1])-12)+'" font-family="IBM Plex Mono,monospace" font-size="15" font-weight="500" fill="var(--fg)">P</text>';
+    // lupa: muestrear el disco
+    let nin=0,nout=0; const q=8;
+    for(let i=-q;i<=q;i++)for(let j=-q;j<=q;j++){ if(!i&&!j) continue; const dx=i/q*r,dy=j/q*r; if(dx*dx+dy*dy>r*r) continue;
+      if(s.has(P[0]+dx,P[1]+dy)) nin++; else nout++; }
+    let sp=0; s.specials().forEach(p=>{const d=Math.hypot(p[0]-P[0],p[1]-P[1]); if(d>1e-9&&d<r) sp++;});
+    const verdict=(nin+sp>0&&nout>0)?'toca A y también su complemento':(nout===0?'queda todo dentro de A':'no toca otros puntos de A');
+    const tag=k.iso?'<span class="tag iso">aislado</span>':'<span class="tag '+k.cls+'">'+({int:'interior',fr:'frontera',ext:'exterior'})[k.cls]+'</span>';
+    $('#'+id+'o').innerHTML='<p><b class="m">'+s.desc+'</b></p><p>P = ('+fmt(P[0])+'; '+fmt(P[1])+') es '+tag+'. Con una lupa de radio '+fmt(r)+', el disco '+verdict+'.</p>'+
+      '<div class="rows"><div><b>Pertenece a A</b>'+yn(k.inA)+'</div><div><b>Adherente</b>'+yn(k.cls!=='ext')+'</div><div><b>De acumulación</b>'+yn(k.acc)+'</div><div><b>Aislado</b>'+yn(k.iso)+'</div></div>';
+  }
+  function tests(){ $('#'+id+'t').innerHTML=LSETS[si].tests.map((t,i)=>'<button class="btn" data-i="'+i+'">'+t[0]+'</button>').join(''); }
+  $('#'+id+'t').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const t=LSETS[si].tests[+b.dataset.i]; P=[t[1],t[2]]; render();});
+  sel.onchange=()=>{si=+sel.value; P=LSETS[si].tests[0].slice(1); tests(); render();};
+  rng.oninput=()=>{rel=+rng.value; render();};
+  let drag=false;
+  const move=e=>{const b=svg.getBoundingClientRect(),g=geo();
+    const x=g.x0+(e.clientX-b.left)/b.width*g.w, y=g.y1-(e.clientY-b.top)/b.height*(g.y1-g.y0);
+    P=[Math.max(g.x0,Math.min(g.x1,x)),Math.max(g.y0,Math.min(g.y1,y))]; render();};
+  svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);move(e)});
+  svg.addEventListener('pointermove',e=>{if(drag) move(e)});
+  svg.addEventListener('pointerup',()=>{drag=false});
+  svg.addEventListener('keydown',e=>{const g=geo(),st=g.w/100*(e.shiftKey?5:1);
+    const d={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,st],ArrowDown:[0,-st]}[e.key]; if(!d) return; e.preventDefault();
+    P=[P[0]+d[0],P[1]+d[1]]; render();});
+  tests(); render();
+};
+
+/* ---------- cuestionarios ---------- */
+function quiz(el,title,opts,items){
+  el.innerHTML=fig(title,items.map((it,i)=>'<div class="q" data-i="'+i+'"><p>'+it.q+'</p><div class="chips">'+opts.map((o,j)=>'<button class="btn" data-j="'+j+'">'+o+'</button>').join('')+'</div><span class="why" hidden></span></div>').join(''),'Responde');
+  el.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const q=b.closest('.q'), it=items[+q.dataset.i], j=+b.dataset.j;
+    $$('button',q).forEach(x=>x.classList.remove('right','wrong')); b.classList.add(j===it.a?'right':'wrong');
+    const w=$('.why',q); w.hidden=false; w.textContent=(j===it.a?'Correcto. ':'No. La respuesta es «'+opts[it.a]+'». ')+it.why;});
+}
+WIDGETS.quiz26=el=>quiz(el,'¿Es abierto?',['Abierto','No es abierto'],[
+ {q:'La bola abierta x² + y² + z² &lt; 1',a:0,why:'Todos sus puntos son interiores.'},
+ {q:'El semiespacio z &gt; 0',a:0,why:'Es el espacio sobre el piso, sin el piso.'},
+ {q:'El semiespacio z ≥ 0',a:1,why:'Los puntos con z = 0 pertenecen al conjunto pero son frontera.'},
+ {q:'El cubo 0 ≤ x, y, z ≤ 1',a:1,why:'El vértice (0, 0, 0) está en el cubo, pero toda bola alrededor de él sale del cubo.'},
+ {q:'El plano z = 0',a:1,why:'No contiene ninguna bola. Su interior es vacío.'},
+ {q:'La intersección de las bolas B(0, 1/n), n = 1, 2, 3, …',a:1,why:'Es solo el origen, y un punto solo no es abierto: con infinitos abiertos la intersección puede fallar.'}]);
+WIDGETS.quiz27=el=>quiz(el,'¿Es una superficie cerrada?',['Sí','No'],[
+ {q:'La esfera (una pelota)',a:0,why:'Es acotada y no tiene borde.'},
+ {q:'El toro (una dona)',a:0,why:'Es acotado y no tiene borde. Su género es 1.'},
+ {q:'Un disco',a:1,why:'Tiene borde.'},
+ {q:'Un cilindro sin tapas',a:1,why:'Tiene dos bordes.'},
+ {q:'Un plano infinito',a:1,why:'No es acotado.'},
+ {q:'La botella de Klein',a:0,why:'No tiene borde y es acotada, aunque no sea orientable.'}]);
+WIDGETS.quiz29=el=>quiz(el,'En ℝ, ¿abierto, cerrado, ambos o ninguno?',['Abierto','Cerrado','Ambos','Ninguno'],[
+ {q:'(0, 1)',a:0,why:'No contiene sus bordes 0 y 1.'},
+ {q:'[0, 1]',a:1,why:'Contiene sus bordes.'},
+ {q:'[0, 1)',a:3,why:'Contiene el 0 pero no el 1.'},
+ {q:'ℝ',a:2,why:'No tiene frontera.'},
+ {q:'∅',a:2,why:'No tiene frontera.'}]);
+
+/* ---------- intervalos ---------- */
+WIDGETS.interval=el=>{
+  const id='i'+(++uid);
+  el.innerHTML=fig('Interior, clausura y frontera de un intervalo',
+   '<div class="figb"><div class="inp"><label>a<input id="'+id+'a" type="number" step="0.5" value="2"></label><label>b<input id="'+id+'b" type="number" step="0.5" value="5"></label>'+
+   '<span class="chips"><button class="btn" id="'+id+'L" aria-pressed="true">a incluido</button><button class="btn" id="'+id+'R" aria-pressed="false">b incluido</button></span></div></div>'+
+   '<svg id="'+id+'s" viewBox="0 0 700 90" role="img" aria-label="Recta con el intervalo"></svg><div class="out" id="'+id+'o" aria-live="polite"></div>');
+  let L=true,R=false;
+  const set=(b,v)=>b.setAttribute('aria-pressed',v);
+  function upd(){
+    let a=parseFloat($('#'+id+'a').value), b=parseFloat($('#'+id+'b').value);
+    if(!(a<b)){$('#'+id+'o').innerHTML='<p>Escribe a menor que b.</p>';return;}
+    const lo=Math.min(0,a)-1, hi=Math.max(8,b)+1, X=x=>30+(x-lo)/(hi-lo)*640;
+    let t=''; for(let x=Math.ceil(lo);x<=hi;x++) t+='<line x1="'+X(x)+'" y1="48" x2="'+X(x)+'" y2="56" stroke="var(--mute)"/><text x="'+X(x)+'" y="74" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--mute)">'+x+'</text>';
+    const dot=(x,f)=>'<circle cx="'+X(x)+'" cy="52" r="7" fill="'+(f?'var(--ink)':'var(--paper)')+'" stroke="var(--ink)" stroke-width="3"/>';
+    $('#'+id+'s').innerHTML='<line x1="20" y1="52" x2="680" y2="52" stroke="var(--mute)" stroke-width="1.5"/>'+t+'<line x1="'+X(a)+'" y1="52" x2="'+X(b)+'" y2="52" stroke="var(--ink)" stroke-width="6"/>'+dot(a,L)+dot(b,R);
+    const open=!L&&!R, closed=L&&R, name=(L?'[':'(')+fmt(a)+'; '+fmt(b)+(R?']':')');
+    $('#'+id+'o').innerHTML='<p><b class="m">A = '+name+'</b></p><div class="rows"><div><b>Interior</b>('+fmt(a)+'; '+fmt(b)+')</div><div><b>Clausura</b>['+fmt(a)+'; '+fmt(b)+']</div><div><b>Frontera</b>{'+fmt(a)+'; '+fmt(b)+'}</div><div><b>Abierto</b>'+yn(open)+'</div><div><b>Cerrado</b>'+yn(closed)+'</div></div>';
+  }
+  $('#'+id+'L').onclick=e=>{L=!L;set(e.currentTarget,L);e.currentTarget.textContent=L?'a incluido':'a excluido';upd()};
+  $('#'+id+'R').onclick=e=>{R=!R;set(e.currentTarget,R);e.currentTarget.textContent=R?'b incluido':'b excluido';upd()};
+  $('#'+id+'R').textContent='b excluido';
+  $$('input',el).forEach(i=>i.addEventListener('input',upd)); upd();
+};
+
+/* ---------- espacio topológico finito ---------- */
+WIDGETS.topo=el=>{
+  const id='t'+(++uid), X=['a','b','c'];
+  const nm=m=>m===0?'∅':m===7?'X':'{'+X.filter((_,i)=>m>>i&1).join(', ')+'}';
+  const set=m=>X.filter((_,i)=>m>>i&1);
+  const nameFull=m=>m===7?'X = {a, b, c}':nm(m);
+  let sel=new Set([0,1,3,7]), S=1;
+  const PRE=[['Ejemplo 1',[0,1,3,7]],['Ejemplo 2: {∅, {a}, {b}, X}',[0,1,2,7]],['Trivial',[0,7]],['Discreta',[0,1,2,3,4,5,6,7]]];
+  el.innerHTML=fig('Arma una topología sobre X = {a, b, c}',
+   '<div class="figb"><p style="margin:0 0 8px;font-size:.9rem">Elige cuáles subconjuntos serán abiertos (T):</p><div class="chips" id="'+id+'c"></div></div>'+
+   '<div class="ctl"><span class="kick">Precargados</span><span class="chips" id="'+id+'p"></span></div>'+
+   '<div class="out" id="'+id+'o" aria-live="polite"></div>'+
+   '<div class="ctl"><span class="kick">Subconjunto S</span><span class="chips" id="'+id+'s"></span></div><div class="out" id="'+id+'r" aria-live="polite"></div>');
+  $('#'+id+'c').innerHTML=[0,1,2,4,3,5,6,7].map(m=>'<button class="btn" data-m="'+m+'">'+nameFull(m)+'</button>').join('');
+  $('#'+id+'p').innerHTML=PRE.map((p,i)=>'<button class="btn" data-p="'+i+'">'+p[0]+'</button>').join('');
+  $('#'+id+'s').innerHTML=X.map((x,i)=>'<button class="btn" data-b="'+i+'">'+x+'</button>').join('');
+  function upd(){
+    $$('#'+id+'c .btn').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.m)));
+    $$('#'+id+'s .btn').forEach(b=>b.setAttribute('aria-pressed',!!(S>>+b.dataset.b&1)));
+    const T=[...sel]; let r1=sel.has(0)&&sel.has(7), w1=r1?'':'Falta '+(!sel.has(0)?'∅':'X')+'.';
+    let w2='',w3='';
+    for(const i of T)for(const j of T){ if(!w2&&!sel.has(i&j)) w2=nm(i)+' ∩ '+nm(j)+' = '+nm(i&j)+' no está en T.'; if(!w3&&!sel.has(i|j)) w3=nm(i)+' ∪ '+nm(j)+' = '+nm(i|j)+' no está en T.'; }
+    const ok=r1&&!w2&&!w3;
+    const row=(t,good,w)=>'<p>'+(good?'<span class="yes">✔</span> ':'<span class="no">✖</span> ')+t+(w?' <span class="no">'+w+'</span>':'')+'</p>';
+    let h=row('Regla 1: ∅ y X están en T',r1,w1)+row('Regla 2: intersecciones finitas',!w2,w2)+row('Regla 3: uniones',!w3,w3);
+    h+='<p><b>'+(ok?'T es una topología.':'T no es una topología.')+'</b></p>';
+    $('#'+id+'o').innerHTML=h;
+    if(!ok){$('#'+id+'r').innerHTML='<p>Corrige T para calcular puntos de acumulación, interior y clausura de S.</p>';return;}
+    const opens=T, closed=T.map(m=>7&~m);
+    let acc=0; for(let x=0;x<3;x++){ if(opens.filter(m=>m>>x&1).every(m=>(m&S&~(1<<x))!==0)) acc|=1<<x; }
+    let cl=7; closed.forEach(c=>{if((c&S)===S) cl&=c;});
+    let it=0; opens.forEach(m=>{if((m&~S&7)===0) it|=m;});
+    const ex=7&~(cl);
+    $('#'+id+'r').innerHTML='<p>Cerrados: '+closed.map(nm).join(', ')+'.</p><div class="rows"><div><b>S</b>'+nm(S)+'</div><div><b>Puntos de acumulación S′</b>'+nm(acc)+'</div><div><b>Interior</b>'+nm(it)+'</div><div><b>Clausura</b>'+nm(cl)+'</div><div><b>Frontera</b>'+nm(cl&~it&7)+'</div><div><b>Exterior</b>'+nm(ex)+'</div></div>';
+  }
+  $('#'+id+'c').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;sel.has(m)?sel.delete(m):sel.add(m);upd()});
+  $('#'+id+'p').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=new Set(PRE[+b.dataset.p][1]);upd()});
+  $('#'+id+'s').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S^=1<<+b.dataset.b;upd()});
+  upd();
+};
+
+/* ---------- bolas según la métrica ---------- */
+WIDGETS.balls=el=>{
+  const id='b'+(++uid), N=480, V=6.5, Sx=N/(2*V); let r=5, Q=[3,4]; const on={d2:true,d1:true,dinf:true,disc:false};
+  const MET={d2:['d₂ euclidiana','--ink'],d1:['d₁ taxista','--c-int'],dinf:['d∞ máximo','--c-iso'],disc:['discreta','--c-fr']};
+  const dist={d2:(x,y)=>Math.hypot(x,y),d1:(x,y)=>Math.abs(x)+Math.abs(y),dinf:(x,y)=>Math.max(Math.abs(x),Math.abs(y)),disc:(x,y)=>(x||y)?1:0};
+  el.innerHTML=fig('Esferas abiertas B(P, r) con P en el origen',
+   '<div class="ctl"><span class="chips" id="'+id+'m">'+Object.keys(MET).map(k=>'<button class="btn" data-k="'+k+'" style="border-left:6px solid var('+MET[k][1]+')">'+MET[k][0]+'</button>').join('')+'</span></div>'+
+   '<svg id="'+id+'v" viewBox="0 0 '+N+' '+N+'" style="max-width:480px;margin:0 auto" tabindex="0" role="application" aria-label="Plano con bolas de distintas métricas. Arrastra el punto Q."></svg>'+
+   '<div class="ctl"><label for="'+id+'r">Radio r</label><input id="'+id+'r" type="range" min="0.5" max="6" step="0.5" value="5"><b class="m" id="'+id+'rv"></b></div><div class="out" id="'+id+'o" aria-live="polite"></div>','Arrastra Q');
+  const svg=$('#'+id+'v'), X=x=>N/2+x*Sx, Y=y=>N/2-y*Sx;
+  function render(){
+    let s='';
+    for(let k=-6;k<=6;k++){const c=k===0?'var(--mute)':'var(--grid)'; s+='<line x1="'+X(k)+'" y1="0" x2="'+X(k)+'" y2="'+N+'" stroke="'+c+'"/><line x1="0" y1="'+Y(k)+'" x2="'+N+'" y2="'+Y(k)+'" stroke="'+c+'"/>';}
+    const st=c=>'fill="'+c+'" fill-opacity=".10" stroke="'+c+'" stroke-width="3" stroke-dasharray="8 6"';
+    if(on.dinf) s+='<rect x="'+X(-r)+'" y="'+Y(r)+'" width="'+2*r*Sx+'" height="'+2*r*Sx+'" '+st('var(--c-iso)')+'/>';
+    if(on.d2) s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="'+r*Sx+'" '+st('var(--ink)')+'/>';
+    if(on.d1) s+='<path d="M'+X(-r)+' '+Y(0)+' L'+X(0)+' '+Y(r)+' L'+X(r)+' '+Y(0)+' L'+X(0)+' '+Y(-r)+' Z" '+st('var(--c-int)')+'/>';
+    if(on.disc){ if(r>1) s+='<rect x="2" y="2" width="'+(N-4)+'" height="'+(N-4)+'" fill="var(--c-fr)" fill-opacity=".07" stroke="var(--c-fr)" stroke-width="3" stroke-dasharray="3 6"/>'; else s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="9" fill="none" stroke="var(--c-fr)" stroke-width="3"/>'; }
+    s+='<circle cx="'+X(0)+'" cy="'+Y(0)+'" r="5" fill="var(--fg)"/><text x="'+(X(0)+9)+'" y="'+(Y(0)+19)+'" font-family="IBM Plex Mono,monospace" font-size="14" fill="var(--fg)">P</text>';
+    s+='<circle cx="'+X(Q[0])+'" cy="'+Y(Q[1])+'" r="8" fill="var(--fg)" stroke="var(--paper)" stroke-width="2"/><text x="'+(X(Q[0])+11)+'" y="'+(Y(Q[1])-10)+'" font-family="IBM Plex Mono,monospace" font-size="14" fill="var(--fg)">Q ('+fmt(Q[0])+'; '+fmt(Q[1])+')</text>';
+    svg.innerHTML=s; $('#'+id+'rv').textContent='r = '+fmt(r);
+    $('#'+id+'o').innerHTML='<div class="tw" style="margin:0"><table><tr><th>Métrica</th><th>d(P, Q)</th><th>¿Q ∈ B(P, r)?</th></tr>'+
+      Object.keys(MET).map(k=>{const d=dist[k](Q[0],Q[1]);return '<tr><td>'+MET[k][0]+'</td><td class="m">'+fmt(d)+'</td><td>'+yn(d<r-1e-9)+'</td></tr>'}).join('')+'</table></div>';
+    $$('#'+id+'m .btn').forEach(b=>b.setAttribute('aria-pressed',!!on[b.dataset.k]));
+  }
+  $('#'+id+'m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;on[b.dataset.k]=!on[b.dataset.k];render()});
+  $('#'+id+'r').oninput=e=>{r=+e.target.value;render()};
+  let drag=false; const mv=e=>{const b=svg.getBoundingClientRect(),sc=N/b.width;
+    const x=((e.clientX-b.left)*sc-N/2)/Sx, y=-((e.clientY-b.top)*sc-N/2)/Sx;
+    Q=[Math.max(-V,Math.min(V,Math.round(x*2)/2)),Math.max(-V,Math.min(V,Math.round(y*2)/2))];render()};
+  svg.addEventListener('pointerdown',e=>{drag=true;svg.setPointerCapture(e.pointerId);mv(e)});
+  svg.addEventListener('pointermove',e=>{if(drag)mv(e)}); svg.addEventListener('pointerup',()=>{drag=false});
+  svg.addEventListener('keydown',e=>{const d={ArrowLeft:[-.5,0],ArrowRight:[.5,0],ArrowUp:[0,.5],ArrowDown:[0,-.5]}[e.key];if(!d)return;e.preventDefault();Q=[Math.max(-V,Math.min(V,Q[0]+d[0])),Math.max(-V,Math.min(V,Q[1]+d[1]))];render()});
+  render();
+};
+
+/* ---------- característica de Euler ---------- */
+WIDGETS.euler=el=>{
+  const id='e'+(++uid);
+  const PRE=[['Cubo',8,12,6],['Pirámide de base cuadrada',5,8,5],['Prisma triangular',6,9,5],['Tetraedro',4,6,4],['Toro (malla de 3 × 3 casillas)',9,18,9]];
+  el.innerHTML=fig('Calcula χ = V − A + C',
+   '<div class="figb"><div class="inp"><label>Vértices V<input id="'+id+'v" type="number" min="0" step="1" value="8"></label><label>Aristas A<input id="'+id+'a" type="number" min="0" step="1" value="12"></label><label>Caras C<input id="'+id+'c" type="number" min="0" step="1" value="6"></label></div></div>'+
+   '<div class="ctl"><span class="kick">Figuras</span><span class="chips" id="'+id+'p">'+PRE.map((p,i)=>'<button class="btn" data-i="'+i+'">'+p[0]+'</button>').join('')+'</span></div><div class="out" id="'+id+'o" aria-live="polite"></div>');
+  const g=k=>parseInt($('#'+id+k).value)||0;
+  function upd(){const V=g('v'),A=g('a'),C=g('c'),x=V-A+C;
+    const msg=x===2?'χ = 2: es una esfera deformada.':x===0?'χ = 0: como el toro (con χ = 0 también están el cilindro, la banda de Möbius y la botella de Klein: hace falta saber si es orientable).':x<0?'χ negativa: un toro con varios agujeros (χ = 2 − 2g, con g = '+fmt((2-x)/2)+').':'Con estos números no sale una superficie cerrada conocida.';
+    $('#'+id+'o').innerHTML='<p class="m">χ = '+V+' − '+A+' + '+C+' = <b>'+fmt(x)+'</b></p><p>'+msg+'</p>';}
+  $('#'+id+'p').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[+b.dataset.i];$('#'+id+'v').value=p[1];$('#'+id+'a').value=p[2];$('#'+id+'c').value=p[3];upd()});
+  $$('input',el).forEach(i=>i.addEventListener('input',upd)); upd();
+};
+
+/* ---------- distancia de Hamming ---------- */
+WIDGETS.hamming=el=>{
+  const id='h'+(++uid);
+  el.innerHTML=fig('Distancia de Hamming',
+   '<div class="figb"><div class="inp"><label>Palabra 1<input id="'+id+'a" type="text" value="casa" maxlength="16"></label><label>Palabra 2<input id="'+id+'b" type="text" value="cosa" maxlength="16"></label></div></div><div class="out" id="'+id+'o" aria-live="polite"></div>');
+  function upd(){const a=$('#'+id+'a').value,b=$('#'+id+'b').value;
+    if(a.length!==b.length){$('#'+id+'o').innerHTML='<p>Las dos palabras deben tener el mismo largo.</p>';return;}
+    let d=0,h='';for(let i=0;i<a.length;i++){if(a[i]!==b[i]){d++;h+='<mark>'+a[i]+'</mark>'}else h+=a[i]}
+    $('#'+id+'o').innerHTML='<p>Posiciones distintas: <b class="m">'+h+'</b></p><p>d(«'+a+'», «'+b+'») = <b>'+d+'</b></p>';}
+  $$('input',el).forEach(i=>i.addEventListener('input',upd)); upd();
+};
+
+/* ---------- ¿es métrica? ---------- */
+WIDGETS.metcheck=el=>{
+  const id='m'+(++uid);
+  const C=[
+   {n:'d(x, y) = (x − y)²',f:(a,b)=>(a-b)**2},
+   {n:'d(x, y) = |x − y|',f:(a,b)=>Math.abs(a-b)},
+   {n:'d(x, y) = 2|x − y|',f:(a,b)=>2*Math.abs(a-b)},
+   {n:'d(x, y) = √|x − y|',f:(a,b)=>Math.sqrt(Math.abs(a-b))},
+   {n:'d(x, y) = mín(|x − y|, 1)',f:(a,b)=>Math.min(Math.abs(a-b),1)},
+   {n:'d(x, y) = |x² − y²|  (en ℝ)',f:(a,b)=>Math.abs(a*a-b*b)},
+   {n:'d(x, y) = x − y',f:(a,b)=>a-b}];
+  el.innerHTML=fig('¿Es una métrica en ℝ?',
+   '<div class="figb"><div class="inp"><label for="'+id+'f">Candidata</label><select id="'+id+'f">'+C.map((c,i)=>'<option value="'+i+'">'+c.n+'</option>').join('')+'</select>'+
+   '<label>x<input id="'+id+'x" type="number" step="0.5" value="0"></label><label>y<input id="'+id+'y" type="number" step="0.5" value="1"></label><label>z<input id="'+id+'z" type="number" step="0.5" value="2"></label></div></div>'+
+   '<div class="out" id="'+id+'o" aria-live="polite"></div><div class="ctl"><button class="btn" id="'+id+'s">Buscar contraejemplos</button></div><div class="out" id="'+id+'r" aria-live="polite"></div>');
+  const g=k=>parseFloat($('#'+id+k).value)||0, F=()=>C[+$('#'+id+'f').value].f, ok=b=>b?'<span class="yes">✔</span>':'<span class="no">✖</span>';
+  function upd(){const f=F(),x=g('x'),y=g('y'),z=g('z'),e=1e-9;
+    const dxy=f(x,y),dyx=f(y,x),dxz=f(x,z),dyz=f(y,z);
+    const r1=((Math.abs(dxy)<e)===(x===y)), r2=Math.abs(dxy-dyx)<e, r3=dxz<=dxy+dyz+e;
+    $('#'+id+'o').innerHTML='<p>'+ok(r1)+' <b>Identidad:</b> d(x, y) = '+fmt(dxy)+(x===y?' y x = y':' y x ≠ y')+'.</p>'+
+      '<p>'+ok(r2)+' <b>Simetría:</b> d(x, y) = '+fmt(dxy)+' y d(y, x) = '+fmt(dyx)+'.</p>'+
+      '<p>'+ok(r3)+' <b>Triangular:</b> d(x, z) = '+fmt(dxz)+' y d(x, y) + d(y, z) = '+fmt(dxy)+' + '+fmt(dyz)+' = '+fmt(dxy+dyz)+'.</p>';
+    $('#'+id+'r').innerHTML='';}
+  function search(){const f=F(),e=1e-9,v=[];for(let i=-6;i<=6;i++)v.push(i/2);
+    let c1=null,c2=null,c3=null;
+    for(const x of v)for(const y of v){ if(!c1&&((Math.abs(f(x,y))<e)!==(x===y))) c1=[x,y]; if(!c2&&Math.abs(f(x,y)-f(y,x))>e) c2=[x,y];
+      if(!c3) for(const z of v) if(f(x,z)>f(x,y)+f(y,z)+e){c3=[x,y,z];break;} }
+    const L=(t,c,m)=>'<p>'+ok(!c)+' <b>'+t+':</b> '+(c?m(c):'sin contraejemplos entre los valores de −3 a 3 (pasos de 0,5)')+'.</p>';
+    const all=!c1&&!c2&&!c3;
+    $('#'+id+'r').innerHTML=L('Identidad',c1,c=>'con x = '+fmt(c[0])+' y y = '+fmt(c[1])+' resulta d = '+fmt(f(c[0],c[1])))+
+      L('Simetría',c2,c=>'d('+fmt(c[0])+', '+fmt(c[1])+') = '+fmt(f(c[0],c[1]))+' pero d('+fmt(c[1])+', '+fmt(c[0])+') = '+fmt(f(c[1],c[0])))+
+      L('Triangular',c3,c=>'d('+fmt(c[0])+', '+fmt(c[2])+') = '+fmt(f(c[0],c[2]))+' es mayor que '+fmt(f(c[0],c[1]))+' + '+fmt(f(c[1],c[2]))+' = '+fmt(f(c[0],c[1])+f(c[1],c[2])))+
+      '<p><b>'+(all?'Parece una métrica: cumple las tres reglas en todas las pruebas.':'No es una métrica.')+'</b></p>';}
+  $$('input,select',el).forEach(i=>i.addEventListener('input',upd)); $('#'+id+'s').onclick=search; upd();
+};
+
+/* ---------- Möbius en 3D ---------- */
+WIDGETS.mobius=el=>{
+  const id='x'+(++uid), CW=900, CH=520; let k=1, spin=0.6, tilt=1.05, t=0, play=false, drag=null, nuQ=140, nvQ=6;
+  const MODES=[[0,'Cilindro (sin giro)'],[1,'Media vuelta'],[2,'Vuelta completa']];
+  el.innerHTML=fig('Banda de Möbius y la hormiga',
+   '<canvas id="'+id+'c" width="'+CW+'" height="'+CH+'" role="img" aria-label="Banda en tres dimensiones. Arrastra para girarla."></canvas>'+
+   '<div class="ctl"><span class="chips" id="'+id+'m">'+MODES.map(m=>'<button class="btn" data-k="'+m[0]+'">'+m[1]+'</button>').join('')+'</span></div>'+
+   '<div class="ctl"><button class="btn" id="'+id+'p">Recorrer</button><label for="'+id+'t">Vueltas dadas</label><input id="'+id+'t" type="range" min="0" max="2" step="0.01" value="0"><b class="m" id="'+id+'tv"></b></div>'+
+   '<div class="out" id="'+id+'o" aria-live="polite"></div>','Arrastra para girar');
+  const cv=$('#'+id+'c'), ctx=cv.getContext('2d');
+  const surf=(u,v)=>{const th=k*u/2,w=v*0.42;return [(1+w*Math.cos(th))*Math.cos(u),(1+w*Math.cos(th))*Math.sin(u),w*Math.sin(th)]};
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l]};
+  const normalAt=u=>norm(cross(sub(surf(u+1e-3,0),surf(u-1e-3,0)),sub(surf(u,0.01),surf(u,-0.01))));
+  const rot=p=>{const cs=Math.cos(spin),sn=Math.sin(spin),x=p[0]*cs-p[1]*sn,y=p[0]*sn+p[1]*cs,z=p[2],ct=Math.cos(tilt),st=Math.sin(tilt);
+    return [x,y*ct-z*st,y*st+z*ct]};
+  const proj=p=>[CW/2+p[0]*210,CH/2-p[2]*210];
+  const hex=h=>{h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
+  function draw(){
+    ctx.clearRect(0,0,CW,CH);
+    const ink=hex(css('--ink')), quads=[], L=norm([-0.3,-0.7,0.7]);
+    const grid=[]; for(let i=0;i<=nuQ;i++){const u=i/nuQ*2*Math.PI,row=[];for(let j=0;j<=nvQ;j++) row.push(rot(surf(u,-1+2*j/nvQ)));grid.push(row);}
+    for(let i=0;i<nuQ;i++)for(let j=0;j<nvQ;j++){
+      const a=grid[i][j],b=grid[i+1][j],c=grid[i+1][j+1],d=grid[i][j+1];
+      const n=norm(cross(sub(b,a),sub(d,a))); const sh=Math.abs(n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
+      quads.push({q:[a,b,c,d],y:(a[1]+b[1]+c[1]+d[1])/4,sh,i});
+    }
+    quads.sort((p,q)=>q.y-p.y);
+    for(const o of quads){
+      const f=0.42+0.58*o.sh, st=(Math.floor(o.i/7)%2)?0.93:1;
+      ctx.fillStyle='rgb('+Math.round(ink[0]*f*st)+','+Math.round(ink[1]*f*st)+','+Math.round(ink[2]*f*st)+')';
+      ctx.strokeStyle='rgba(128,128,128,.28)'; ctx.lineWidth=.6; ctx.beginPath();
+      o.q.forEach((p,ix)=>{const s=proj(p); ix?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // flechas
+    const u0=0, n0=normalAt(u0), p0=surf(u0,0), u1=t*2*Math.PI, n1=normalAt(u1), p1=surf(u1,0);
+    const arrow=(p,n,col,w)=>{const a=proj(rot(p)),b=proj(rot([p[0]+n[0]*.5,p[1]+n[1]*.5,p[2]+n[2]*.5]));
+      ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      ctx.beginPath();ctx.arc(b[0],b[1],w+2,0,7);ctx.fill();};
+    arrow(p0,n0,css('--mute'),3);
+    arrow(p1,n1,css('--c-fr'),4);
+    const c=proj(rot(p1)); ctx.fillStyle=css('--c-iso'); ctx.strokeStyle=css('--paper'); ctx.lineWidth=2; ctx.beginPath(); ctx.arc(c[0],c[1],8,0,7); ctx.fill(); ctx.stroke();
+    const dot=n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2];
+    const v=t.toFixed(2).replace('.',',');
+    $('#'+id+'tv').textContent=v;
+    $('#'+id+'o').innerHTML='<p>La flecha gris es la de partida y la roja viaja con la hormiga. '+
+      (t<0.02?'Todavía no se movió.':Math.abs(t-Math.round(t))<0.03?(dot<-0.5?'<b>Volvió al punto de partida con la flecha invertida:</b> la superficie no es orientable.':'<b>Volvió al punto de partida con la flecha igual:</b> en esta superficie se puede orientar.'):'Sigue avanzando hasta completar una vuelta.')+'</p>';
+  }
+  function loop(){ if(caps[cur].id==='cap-5'){ if(play){t+=0.004;if(t>2)t=0;$('#'+id+'t').value=t;} if(!reduce&&!drag&&!play) spin+=0.004; draw(); } requestAnimationFrame(loop); }
+  $('#'+id+'m').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=+b.dataset.k;$$('#'+id+'m .btn').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+  $$('#'+id+'m .btn')[1].setAttribute('aria-pressed','true');
+  $('#'+id+'t').oninput=e=>{t=+e.target.value;play=false;$('#'+id+'p').textContent='Recorrer';draw()};
+  $('#'+id+'p').onclick=e=>{play=!play;e.currentTarget.textContent=play?'Pausa':'Recorrer';if(play&&t>=2)t=0};
+  cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;spin+=(e.clientX-drag[0])*0.01;tilt=Math.max(0.1,Math.min(1.5,tilt+(e.clientY-drag[1])*0.008));drag=[e.clientX,e.clientY];draw()});
+  const end=()=>{drag=null;cv.style.cursor='grab'}; cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  draw(); loop();
+};
+
+/* ---------- videos en pizarra ---------- */
+const VT=[null,'Distancia','Vecindad','Conjuntos acotados','Supremo e ínfimo','Máximo y mínimo','Arquimediana y densidad','Intervalos','Intervalos encajados','Discos','Interior y exterior','Punto frontera','Acumulación y aislados','Adherencia y clausura','Abiertos y cerrados','Abierto o cerrado a simple vista','Compactos','Conexos','Bolas y esferas','Abiertos en el espacio','Superficies cerradas','Banda de Möbius','Orientación y Klein','Característica de Euler','Qué es una topología','Acumulación sin medir','Cerrados, clausura y frontera','Tres métricas','Formas de la bola','Distancia a un conjunto','Reglas de una métrica','Ejemplos de métricas'];
+const seenGet=()=>{try{return JSON.parse(ls.get('topo-vistos')||'[]')}catch(e){return []}};
+const vfile=n=>'t'+String(n).padStart(2,'0')+'.mp4';
+const mmss=t=>{t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function videoStats(){
+  const seen=seenGet();
+  $$('#contents .cv').forEach(s=>{
+    const cap=document.getElementById(s.dataset.c);
+    const ids=[...new Set($$('.w[data-w="video"]',cap).flatMap(w=>(w.dataset.ids||'').split(',').map(Number)))];
+    s.textContent=ids.length?'▶ '+ids.filter(n=>seen.includes(n)).length+'/'+ids.length:'';
+  });
+  const p=$('#vprog'); if(p) p.textContent='Videos vistos: '+seen.length+' de 31';
+}
+WIDGETS.video=el=>{
+  const id='v'+(++uid), ids=el.dataset.ids.split(',').map(Number); let cur=ids[0], rate=1, last=0;
+  el.innerHTML=fig('Video en pizarra',
+   '<div class="vwrap"><video id="'+id+'v" preload="none" playsinline controls></video><button class="vplay" id="'+id+'p">▶ Ver video</button></div>'+
+   '<div class="vbar"><div class="vtt" id="'+id+'t" aria-live="polite"></div>'+(ids.length>1?'<span class="chips vlist" id="'+id+'c"></span>':'')+'</div>'+
+   '<div class="ctl vbar2"><span class="chips" id="'+id+'s">'+[1,1.25,1.5,2].map(r=>'<button class="btn" data-r="'+r+'">'+fmt(r)+'×</button>').join('')+'</span><button class="btn" id="'+id+'m"></button><button class="btn" id="'+id+'n">Siguiente →</button><button class="btn" id="'+id+'f">⤢ Ampliar</button></div>','Pizarra');
+  const v=$('#'+id+'v'), ov=$('#'+id+'p'), tt=$('#'+id+'t');
+  const saved=n=>+ls.get('topo-vt-'+n)||0;
+  function refresh(){
+    const seen=seenGet();
+    if(ids.length>1) $('#'+id+'c').innerHTML=ids.map(n=>'<button class="btn" data-n="'+n+'" aria-pressed="'+(n===cur)+'">'+(seen.includes(n)?'✓ ':'')+VT[n]+'</button>').join('');
+    $$('#'+id+'s .btn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===rate));
+    $('#'+id+'m').textContent=seen.includes(cur)?'✓ Visto (quitar)':'Marcar como visto';
+    const i=ids.indexOf(cur); $('#'+id+'n').hidden=i>=ids.length-1;
+    videoStats();
+  }
+  function pick(n){
+    try{v.pause()}catch(e){}
+    cur=n; last=0; v.src=vfile(n); v.playbackRate=rate; ov.hidden=false;
+    const s=saved(n); tt.innerHTML='<b>Video '+n+'</b> · '+VT[n]+(s>5?' <i>(retomas en '+mmss(s)+')</i>':'');
+    refresh();
+  }
+  function mark(n,on){ let a=seenGet().filter(x=>x!==n); if(on) a.push(n); ls.set('topo-vistos',JSON.stringify(a)); refresh(); }
+  ov.onclick=()=>{ v.playbackRate=rate; const p=v.play(); if(p&&p.catch) p.catch(()=>{ ov.hidden=false; }); };
+  v.addEventListener('play',()=>{ov.hidden=true});
+  v.addEventListener('loadedmetadata',()=>{ const s=saved(cur); if(s>5&&s<v.duration-5) v.currentTime=s; v.playbackRate=rate; });
+  v.addEventListener('timeupdate',()=>{ if(Math.abs(v.currentTime-last)>3){ last=v.currentTime; ls.set('topo-vt-'+cur,String(Math.floor(v.currentTime))); } });
+  v.addEventListener('ended',()=>{ ls.set('topo-vt-'+cur,'0'); mark(cur,true); ov.hidden=false; ov.textContent='↻ Ver otra vez'; });
+  v.addEventListener('error',()=>{ if(v.getAttribute('src')) tt.innerHTML+=' <span class="no">No se pudo cargar el video. Revisa tu conexión.</span>'; });
+  if(ids.length>1) $('#'+id+'c').addEventListener('click',e=>{const b=e.target.closest('button');if(b){ov.textContent='▶ Ver video';pick(+b.dataset.n)}});
+  $('#'+id+'s').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;v.playbackRate=rate;refresh()});
+  $('#'+id+'m').onclick=()=>mark(cur,!seenGet().includes(cur));
+  $('#'+id+'n').onclick=()=>{const i=ids.indexOf(cur); if(i<ids.length-1){ov.textContent='▶ Ver video';pick(ids[i+1]);ov.click()}};
+  $('#'+id+'f').onclick=()=>{ const w=v.parentNode; const f=w.requestFullscreen||w.webkitRequestFullscreen; try{ const r=f&&f.call(w); if(r&&r.catch) r.catch(()=>{ if(v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }); else if(!f&&v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }catch(e){ if(v.webkitEnterFullscreen) try{v.webkitEnterFullscreen()}catch(_){} } };
+  pick(cur);
+};
+
+
+/* ---------- glosario, figuras y ejercicios ---------- */
+(function(){
+  const gl=document.getElementById('glosario');
+  if(gl){
+    $$('tr',gl).forEach(tr=>{ const td=tr.querySelectorAll('td'); if(td.length===3) td[2].innerHTML=td[2].textContent.replace(/(\d+)\.(\d+)/g,(m,a,b)=>'<a href="#cap-'+a+'" data-go data-sec="s'+a+'-'+b+'">'+m+'</a>'); });
+    const f=document.getElementById('gfilter');
+    if(f) f.addEventListener('input',()=>{ const q=f.value.trim().toLowerCase(); $$('tr',gl).forEach(tr=>{ if(tr.querySelector('th')) return; tr.hidden=!!q&&!tr.textContent.toLowerCase().includes(q); }); softMeasure(); });
+  }
+  document.addEventListener('click',e=>{
+    const im=e.target.closest('figure.fg img'); if(!im) return;
+    const fg=im.parentNode;
+    if(document.fullscreenElement){ try{document.exitFullscreen()}catch(_){} return; }
+    const f=fg.requestFullscreen||fg.webkitRequestFullscreen;
+    try{ const r=f&&f.call(fg); if(r&&r.catch) r.catch(()=>{}); }catch(_){}
+  });
+  let done={}; try{done=JSON.parse(ls.get('topo-ex2')||'{}')}catch(e){}
+  $$('input[data-ex]').forEach(i=>{ i.checked=!!done[i.dataset.ex]; });
+  const upd=()=>{ ['s3-2','s7-4'].forEach(sec=>{ const all=$$('input[data-ex^="'+sec+'-"]'); const p=document.querySelector('[data-prog="'+sec+'"]'); if(p) p.textContent=all.filter(i=>i.checked).length+' de '+all.length+' resueltos'; }); };
+  document.addEventListener('change',e=>{ const i=e.target.closest&&e.target.closest('input[data-ex]'); if(!i) return; done[i.dataset.ex]=i.checked; ls.set('topo-ex2',JSON.stringify(done)); upd(); });
+  upd();
+})();
+
+/* ---------- arranque ---------- */
+$$('.w').forEach(el=>{ const f=WIDGETS[el.dataset.w]; if(f){ try{f(el)}catch(e){ el.textContent='No se pudo cargar esta figura.'; console.error(e);} } });
+buildContents(); videoStats();
+metrics(); measure();
+(function(){
+  const h=location.hash.slice(1), saved=(ls.get('topo-pos')||'').split(':');
+  const hi=caps.findIndex(c=>c.id===h), si=caps.findIndex(c=>c.id===saved[0]);
+  const i=hi>=0?hi:si;
+  if(i>=0&&!(i===0&&!+saved[1]&&hi<0)){
+    const p=hi>=0?0:Math.max(0,Math.min(pcPad[i]-N,Math.floor((+saved[1]||0)/N)*N));
+    cur=i; pg=p; closed=false; book.classList.remove('closed'); coverEl.classList.add('open','gone');
+  }
+  apply();
+})();
+window.addEventListener('load',()=>{ if(!busy) relayout(); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(!busy) relayout(); });
+})();
+</script>
+</body></html>
